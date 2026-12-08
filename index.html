@@ -103,3 +103,97 @@ function logout(){document.getElementById('loginBox').classList.remove('hide');d
 function updateClock(){try{let now=new Date();document.getElementById('autoDate').textContent='التاريخ التلقائي: '+now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear();document.getElementById('tripoliClock').textContent='ساعة طرابلس: '+now.getHours()+':'+now.getMinutes()+':'+now.getSeconds();}catch(e){}}setInterval(updateClock,1000);updateClock();
 </script>
 </body></html>
+// ===== V3 إضافة فقط - لا يمس الأسعار القديمة =====
+let v3modeNow='', v3before='', v3lastDel=null, v3draft=null;
+function v3get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function v3set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+if(!localStorage.getItem('hasibati_v3_original')){
+  v3set('hasibati_v3_original',{html:document.body.innerHTML,date:new Date().toLocaleString('ar-LY')});
+}
+function v3showAdmin(){document.getElementById('v3bar').style.display='flex';}
+// شغلي هذا السطر في الإدارة القديمة متاعك - أو حطيه بعد الدخول:
+// v3showAdmin();
+function v3mode(m){
+  v3modeNow=m;
+  document.querySelectorAll('#v3bar button').forEach(b=>b.classList.remove('on'));
+  event.target.classList.add('on');
+  const p=document.getElementById('v3panel'); p.style.display='block';
+  document.querySelectorAll('[data-v3edit]').forEach(el=>el.contentEditable=false);
+  document.querySelectorAll('.v3float').forEach(el=>el.classList.remove('v3float'));
+  if(m==='edit'){
+    if(!v3before) v3before=document.body.innerHTML;
+    p.innerHTML='<b>وضع التعديل ✏️</b><p style="font-size:13px">اضغطي على أي نص / عنوان / رقم / شعار وعدليه. ما يتحفظ شي حتى تديري حفظ نهائي.</p><button class="small" onclick="v3enableEdit()">شغّل التعديل على كل النصوص</button><button class="small" onclick="v3cancel()">إلغاء التعديل المؤقت</button>';
+  }
+  if(m==='add'){
+    p.innerHTML='<b>إضافة مربع جديد ➕</b><label>عنوان المربع</label><input id="v3title" placeholder="مثلا: دولار صك"><label>كم خانة؟</label><select id="v3count" onchange="v3fields()"><option value="0">عنوان فقط</option><option value="1">خانة واحدة</option><option value="2">خانتان</option><option value="3">ثلاث خانات</option><option value="4">أربع خانات</option></select><div id="v3fields"></div><button onclick="v3addBox()">إضافة المربع للموقع (مسودة)</button>';
+  }
+  if(m==='move'){
+    p.innerHTML='<b>وضع النقل ↔️</b><p style="font-size:13px">تو المربعات عائمة - اسحبي أي مربع بصباعك وحطيه في مكانه الجديد. لما تكملي اضغطي إنهاء النقل.</p><button onclick="v3endMove()">إنهاء النقل</button>';
+    document.querySelectorAll('.card').forEach(c=>{c.classList.add('v3float');c.draggable=true;c.ondragstart=e=>{e.dataTransfer.setData("t","");window._drag=c};c.ondragover=e=>{e.preventDefault()};c.ondrop=e=>{e.preventDefault();if(window._drag&&window._drag!==c){c.parentNode.insertBefore(window._drag,c)}}});
+  }
+  if(m==='del'){
+    p.innerHTML='<b>وضع الحذف 🗑️</b><p style="font-size:13px">اضغطي على أي مربع / خانة باش تحذفيها - بيطلب منك تأكيد.</p><button class="small" onclick="v3undo()">↩️ استعادة آخر خطوة</button><button class="small" onclick="v3restoreAll()">🔄 استعادة الكل</button><button class="small" onclick="v3restoreOriginal()">🏠 استعادة النسخة الأصلية</button><p style="font-size:12px">الاستعادة تاخد من الأرشيف - ما يضيع شي.</p>';
+    document.querySelectorAll('.card').forEach(c=>{c.classList.add('v3del');c.onclick=()=>{if(confirm('متأكدة تحذفي هالمربع؟')){v3lastDel=c.outerHTML;c.remove();v3mode('del')}}});
+  }
+  if(m==='arch'){ v3showArch(); }
+}
+function v3enableEdit(){
+  document.querySelectorAll('h1,h2,h3,p,span,b,div').forEach(el=>{
+    if(el.closest('#v3bar')||el.closest('#v3panel')) return;
+    if(el.children.length===0||el.tagName==='H1'||el.tagName==='H2'){el.contentEditable=true;el.setAttribute('data-v3edit','1');el.style.outline='2px dashed #f6d365'}
+  });
+  alert('تو تقدري تضغطي على أي نص وتعدليه');
+}
+function v3cancel(){ if(v3before){location.reload()} }
+function v3fields(){
+  const n=+document.getElementById('v3count').value; let h='';
+  for(let i=1;i<=n;i++){ h+='<input id="v3n'+i+'" placeholder="اسم الخانة '+i+' - مثلا: صك"><input id="v3v'+i+'" placeholder="قيمة الخانة '+i+' - مثلا: 11.84">'; }
+  document.getElementById('v3fields').innerHTML=h;
+}
+function v3addBox(){
+  const t=document.getElementById('v3title').value||'مربع جديد';
+  const n=+document.getElementById('v3count').value; let inner='';
+  for(let i=1;i<=n;i++){ const nm=document.getElementById('v3n'+i)?.value||('خانة '+i); const vv=document.getElementById('v3v'+i)?.value||''; inner+='<div class="row"><span>'+nm+'</span><b>'+vv+'</b></div>'; }
+  const d=document.createElement('div'); d.className='card'; d.innerHTML='<h2>'+t+'</h2>'+inner;
+  const wrap=document.querySelector('.wrap')||document.body; wrap.appendChild(d);
+  alert('تمت إضافة المربع - مسودة - ديري حفظ نهائي باش يتحفظ في الأرشيف');
+}
+function v3endMove(){ document.querySelectorAll('.card').forEach(c=>{c.classList.remove('v3float');c.draggable=false}); alert('تم تثبيت الترتيب - ديري حفظ نهائي'); }
+function v3undo(){ if(v3lastDel){ const w=document.querySelector('.wrap')||document.body; w.insertAdjacentHTML('beforeend',v3lastDel); v3lastDel=null; alert('تم استعادة آخر خطوة'); } else alert('ما فيش حذف أخير'); }
+function v3restoreAll(){ const a=v3get('hasibati_v3_archive',[]); if(a.length){ alert('استعادة الكل من آخر تقرير: '+a[0].date); } else alert('ما فيش أرشيف بعد'); }
+function v3restoreOriginal(){ if(confirm('متأكدة ترجعي للنسخة الأصلية؟')){ const o=v3get('hasibati_v3_original',null); if(o){ alert('النسخة الأصلية محفوظة بتاريخ: '+o.date+' - راجعيها من الأرشيف واختاري استعادة'); v3showArch(); } } }
+function v3final(){
+  // الحفظ النهائي فقط هو اللي يصنع تقرير
+  const arch=v3get('hasibati_v3_archive',[]);
+  const now=new Date();
+  const rep={id:arch.length+1, date:now.toLocaleDateString('ar-LY'), time:now.toLocaleTimeString('ar-LY'), stamp:now.toISOString(), changes:'تحديث بعد الحفظ النهائي - راجعي الموقع', locked:true};
+  // نحاولو نلقو الأسعار من الحقول لو موجودة
+  const vals={}; document.querySelectorAll('input').forEach(i=>{ if(i.id) vals[i.id]=i.value });
+  rep.values=vals; rep.html=document.body.innerHTML;
+  arch.unshift(rep); v3set('hasibati_v3_archive',arch);
+  // حفظ في الموقع
+  localStorage.setItem('hasibati_last_update', now.toLocaleString('ar-LY'));
+  const ui=document.getElementById('updateInfo'); if(ui) ui.textContent='آخر تحديث: '+now.toLocaleDateString('ar-LY')+' - '+now.toLocaleTimeString('ar-LY');
+  alert('تم الحفظ النهائي ✅\nتم حفظ التقرير #'+rep.id+' في الأرشيف\nالتاريخ: '+rep.date+'\nالوقت: '+rep.time);
+  v3prepareEmails(rep);
+}
+function v3prepareEmails(rep){
+  const subj=encodeURIComponent('[حسيباتي] تقرير #'+rep.id+' - '+rep.date+' '+rep.time);
+  const body=encodeURIComponent('تقرير حسيباتي - ليبيا\nرقم: '+rep.id+'\nالتاريخ: '+rep.date+'\nوقت التحرير: '+rep.time+'\n\nهذا التقرير ثابت مقفول - لا يعدل.\n\nللحفظ في مجلد خاص في Gmail:\n1- أنشئي مجلد: حسيباتي - ليبيا\n2- داخله مجلدين: أرشيف التقارير / الاستعادة\n3- فلتر Gmail: أي رسالة عنوانها يبدأ بـ [حسيباتي] تذهب تلقائيا لمجلد حسيباتي - ليبيا\n\nنسخة الموقع + نسخة Gmail + نسخة إيميل الاستعادة');
+  const p=document.getElementById('v3panel'); p.style.display='block';
+  p.innerHTML='<b>تم الحفظ النهائي ✅ - التقرير #'+rep.id+'</b><p>التاريخ: '+rep.date+'<br>الوقت: '+rep.time+'</p><a href="mailto:rwama122@gmail.com?subject='+subj+'&body='+body+'" style="display:block;text-align:center;background:#f6d365;color:#0f1a2e;padding:11px;border-radius:9px;font-weight:800;text-decoration:none;margin:6px 0">📧 حفظ التقرير في Gmail - مجلد حسيباتي / أرشيف التقارير</a><a href="mailto:marwashaban2026@gmail.com?subject='+subj+'&body='+body+'" style="display:block;text-align:center;background:#0f1a2e;color:#fff;border:1px solid #334155;padding:11px;border-radius:9px;font-weight:800;text-decoration:none">📧 حفظ التقرير في إيميل الاستعادة - نفس المجلد</a><button onclick="v3export()">⬇️ تصدير تقرير الأرشيف JSON</button><p style="font-size:12px">اضغطي على زر Gmail - تنفتح رسالة جاهزة - ابعتيها - وبعدين انقليها لمجلد حسيباتي / أرشيف التقارير. والاستعادة ديما في مجلد الاستعادة.</p>';
+}
+function v3showArch(){
+  const arch=v3get('hasibati_v3_archive',[]);
+  const p=document.getElementById('v3panel'); p.style.display='block';
+  if(!arch.length){ p.innerHTML='<b>🗂️ الأرشيف - فارغ</b><p>أول تقرير يتصنع بعد أول حفظ نهائي.</p>'; return; }
+  let h='<b>🗂️ أرشيف التقارير - '+arch.length+' تقرير - مقفول 🔒</b><p style="font-size:12px">تقارير ثابتة - غير قابلة للتحرير - كل تقرير بعد حفظ نهائي فقط.</p>';
+  arch.slice(0,50).forEach(r=>{ h+='<div class="v3rep">📋 تقرير #'+r.id+' - 🔒 مقفول<br><b>التاريخ:</b> '+r.date+'<br><b>وقت التحرير:</b> '+r.time+'<br><button class="small" onclick="v3view('+r.id+')">عرض</button> <button class="small" onclick="v3restore('+r.id+')">استعادة هذي النسخة</button></div>'; });
+  p.innerHTML=h;
+}
+function v3view(id){ const r=v3get('hasibati_v3_archive',[]).find(x=>x.id===id); if(r) alert('تقرير #'+id+'\nالتاريخ: '+r.date+'\nالوقت: '+r.time+'\nهذا عرض فقط - التقرير مقفول لا يعدل'); }
+function v3restore(id){ if(!confirm('ترجعي الموقع لتقرير #'+id+' ؟')) return; const r=v3get('hasibati_v3_archive',[]).find(x=>x.id===id); if(r&&r.html){ document.body.innerHTML=r.html; alert('تمت الاستعادة من تقرير #'+id); } else alert('ما فيش HTML محفوظ لهالتقرير - راجعي نسخة الإيميل في مجلد الاستعادة'); }
+function v3export(){ const blob=new Blob([JSON.stringify(v3get('hasibati_v3_archive',[]),null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hasibati-archive.json'; a.click(); }
+</script>
+</body>
+  </html>

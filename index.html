@@ -729,4 +729,79 @@ if(idx<0)return;
 let ni=idx+dir;
 if(ni<0||ni>=cards.length)return;
 let parent=document.getElementById('sections');
-if(dir===-1)parent.insertBefore(cards[idx],cards[ni]);          
+if(dir===-1)parent.insertBefore(cards[idx],cards[ni]);   
+        else parent.insertBefore(cards[ni],cards[idx]);
+buildManager();
+saveSections();
+alert('تم تحريك: '+name)};
+
+function deleteSection(name){if(!confirm('تحذفي جزء: '+name+' ؟'))return;let el=findCardByName(name);if(el)el.remove();buildManager();saveSections();alert('تم الحذف')}
+function editSection(name){let el=findCardByName(name);if(!el)return;let txt=prompt('عدّلي نص الجزء:',el.innerText);if(txt!==null){el.querySelector('h2').textContent=name;let d=document.createElement('div');d.textContent=txt;el.appendChild(d);saveSections();alert('تم التعديل')}}
+function enableEdit(){window.__proEditing=true;
+document.querySelectorAll('#sections .card').forEach(function(el){el.contentEditable=true;
+el.classList.add('editable');
+el.style.outline='2px solid #f6d365';
+el.style.cursor='text';
+});
+document.querySelectorAll('#sections .card h2, #sections .card .row, #sections .card span, #sections .card b, #sections .card div').forEach(function(el){el.contentEditable=true;
+
+});
+alert('وضع القلم شغال ✏️ - توا اضغطي على أي نص وعدليه مباشرة بالكيبورد. السحب واقف توا باش ما يخربش التعديل. لما تكملي اضغطي إيقاف تعديل النصوص.');
+};
+
+function disableEdit(){window.__proEditing=false;
+document.querySelectorAll('#sections .card').forEach(function(el){el.contentEditable=false;
+el.classList.remove('editable');
+el.style.outline='';
+el.style.cursor='grab';
+});
+document.querySelectorAll('#sections .card h2, #sections .card .row, #sections .card span, #sections .card b, #sections .card div').forEach(function(el){el.contentEditable=false;
+
+});
+try{localStorage.setItem('hasibatiSections',document.getElementById('sections').innerHTML);
+}catch(e){}alert('تم إيقاف القلم - السحب رجع يخدم. تم حفظ التعديل.')};
+
+function addField(){let n=document.getElementById('newFieldName')?.value,v=document.getElementById('newFieldVal')?.value,d=document.getElementById('newFieldDesc')?.value;
+if(!n)return;
+let el=document.createElement('div');
+el.className='row';
+let sp=document.createElement('span');
+sp.textContent=n+' - '+d;
+
+let b=document.createElement('b');
+b.textContent=v;
+el.appendChild(sp);
+el.appendChild(b);
+document.getElementById('customFields')?.appendChild(el)};
+
+function showForgotEmail(){document.getElementById('forgotEmailBox').classList.remove('hide')}
+async function recoverEmail(){let r=document.getElementById('forgotRecEmail').value.trim(),c=document.getElementById('forgotRecCode').value.trim();
+let storedRec=localStorage.getItem('recoveryEmail')||'';
+let salt=localStorage.getItem('adminSalt')||'';
+if(!r||!c){document.getElementById('loginMsg').textContent='اكتبي بريد الاسترجاع ورمز الاسترجاع';
+
+return}if(r!==storedRec){document.getElementById('loginMsg').textContent='بريد الاسترجاع غير مطابق';
+return}let hashes=[];
+try{hashes=JSON.parse(localStorage.getItem('adminRecoveryHashes')||'[]')}catch(e){}let h=await pbkdf2Hash(c,salt);
+let idx=hashes.indexOf(h);
+if(idx===-1){document.getElementById('loginMsg').textContent='رمز الاسترجاع غير صحيح أو مستعمل';
+
+return}let em=savedEmail||localStorage.getItem('adminEmail')||'';
+let masked=em.length>4?em.slice(0,2)+'****'+em.slice(em.indexOf('@')):em;
+document.getElementById('loginEmail').value=em;
+document.getElementById('loginMsg').textContent='إيميل الدخول هو: '+masked+' - تم تعبئته في خانة الإيميل، توا ادخلي كلمة المرور';
+
+auditLog('recover_email',true)};
+
+async function exportBackup(){try{let data={prices:S,title:document.getElementById('siteTitle').textContent,sub:document.getElementById('siteSub').textContent,sections:document.getElementById('sections').innerHTML,update:document.getElementById('updateInfo').textContent,exportedAt:new Date().toISOString()};
+
+let pass=prompt('اكتبي كلمة مرور للنسخة المشفرة (8 أحرف على الأقل، حرف ورقم):');
+if(!pass||!passStrong(pass)){alert('كلمة مرور النسخة لازم 8 أحرف، حرف ورقم');
+return}let salt=randHex(16);
+let keyRaw=await pbkdf2Hash(pass,salt);
+let keyBytes=new Uint8Array(keyRaw.match(/.{1,2}/g).map(function(h){return parseInt(h,16)}));
+
+let key=await crypto.subtle.importKey('raw',keyBytes,'AES-GCM',false,['encrypt']);
+let iv=crypto.getRandomValues(new Uint8Array(12));
+let enc=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(data)));
+let b64=function(buf){let s='';                       

@@ -208,3 +208,153 @@ function getSupabase(){ return null; }
 </div>
 <div class="row">
 <span>غرام واحد - شراء (أنت تشري من المحل)</span>
+  <b id="vSilverGramBuy">21.22 د.ل</b>
+</div>
+<div class="row">
+<span>غرام واحد - بيع (أنت تبيع للمحل)</span>
+<b id="vSilverGramSell">19.93 د.ل</b>
+</div>
+<div class="note">الشراء = أنت تشري من المحل (تدفع الأعلى). البيع = أنت تبيع للمحل (تقبض الأقل).</div>
+</div>
+<div class="card" data-section="goldNew">
+<h2>سعر الذهب الجديد</h2>
+<div style="color:#f6d365;font-size:12px;margin:-6px 0 10px">(سعر الكسر قبل المصنعية + المصنعية = سعر البيع النهائي)</div>
+<div id="goldNew">
+</div>
+<div class="note">كسر للجرام = أونصة / 31.1035 × موازي. باقي العيارات = 24 × العيار/24. البيع = كسر + مصنعية.</div>
+</div>
+<div class="card" data-section="goldUsed">
+<h2>الذهب المستعمل</h2>
+<div class="note">مستعمل = جديد × 0.96 بدون مصنعية</div>
+<div id="goldUsed">
+</div>
+</div>
+<div class="card" data-section="goldCalc">
+<h2>حاسبة الذهب</h2>
+<label>الوزن بالجرام</label>
+<input id="goldW" type="number" value="5">
+<div>العيار</div>
+<div class="btns">
+<button type="button" data-karat="24">عيار 24</button>
+<button type="button" data-karat="21" class="on">عيار 21</button>
+<button type="button" data-karat="18">عيار 18</button>
+</div>
+<div>النوع</div>
+<div class="btns">
+<button type="button" data-gtype="new" class="on">جديد</button>
+<button type="button" data-gtype="buy">مستعمل شراء</button>
+<button type="button" data-gtype="sell">مستعمل بيع</button>
+</div>
+<div class="row">
+<span>سعر الجرام</span>
+<b id="calcGram">-</b>
+</div>
+<div class="row">
+<span id="calcTotalLabel">الإجمالي (5 جرام)</span>
+<b id="calcTotal">-</b>
+</div>
+<div class="row">
+<span>10 جرام</span>
+<b id="calc10">-</b>
+</div>
+</div>
+<div class="card" data-section="revCalc">
+<h2>حاسبة عكسية: المبلغ -&gt; جرامات</h2>
+<label>المبلغ بالدينار الليبي</label>
+<input id="revAmt" type="number" value="1000">
+<div>العيار</div>
+<div class="btns">
+<button type="button" data-rkarat="24">عيار 24</button>
+<button type="button" data-rkarat="21" class="on">عيار 21</button>
+<button type="button" data-rkarat="18">عيار 18</button>
+</div>
+<div class="row">
+<span>ستحصل على</span>
+<b id="revOut">-</b>
+</div>
+<div id="revRows">
+</div>
+</div>
+<div class="card" data-section="silverCalc">
+<h2>حاسبة الفضة بالغرام شراء وبيع</h2>
+<label>الوزن بالجرام</label>
+<input id="silverW" type="number" value="10">
+<div class="row">
+<span>شراء (أنت تشري من المحل - تدفع)</span>
+<b id="silverBuyOut">-</b>
+</div>
+  <div class="row">
+<span>بيع (أنت تبيع للمحل - تقبض)</span>
+<b id="silverSellOut">-</b>
+</div>
+</div>
+<div class="card" data-section="howCalc">
+<h2>كيف يُحسب السعر؟</h2>
+<div>1) 24 جرام = أونصة / 31.1035 × موازي</div>
+<div>2) باقي العيارات = 24 × العيار/24</div>
+<div>3) المستعمل = جديد × 0.96 + مصنعية للجديد</div>
+</div>
+</div>
+<div class="card" data-section="admin">
+<h2>دخول الإدارة</h2>
+<div id="loginBox">
+<label>البريد الإلكتروني</label>
+<input id="loginEmail" type="email" placeholder="example@gmail.com">
+<div id="firstSetup">
+<label>بريد الاسترجاع - يُسجل مرة واحدة فقط</label>
+<input id="recoveryEmail" type="email">
+<label>كلمة السر - إدخال</label>
+<input id="pass1" type="password">
+<label>تأكيد كلمة السر - تأكيد الإدخال</label>
+<input id="pass2" type="password">
+<div id="passStrength" class="note">
+</div>
+<button onclick="firstSave()">حفظ وتسجيل</button>
+</div>
+<div id="recoveryCodesBox" class="hide">
+<div class="note" style="color:#f6d365;font-weight:800">⚠️ احفظي هالرموز الـ 10 في ورقة آمنة - لن تظهر مرة أخرى - كل رمز يستعمل مرة واحدة لاسترجاع الحساب</div>
+<div id="recoveryCodesList" style="background:#000;padding:10px;border-radius:8px;font-family:monospace;direction:ltr;text-align:center;line-height:1.9">
+</div>
+<button onclick="document.getElementById('recoveryCodesBox').classList.add('hide')">تم الحفظ في ورقة - إخفاء</button>
+</div>
+<div id="normalLogin" class="hide">
+<label>كلمة المرور</label>
+<input id="loginPass" type="password">
+<button onclick="doLogin()">دخول</button>
+<div style="text-align:center">
+<a href="#" onclick="forgot();return false" style="color:#f6d365">هل نسيت كلمة المرور؟</a> &nbsp;|&nbsp; <a href="#" onclick="showForgotEmail();return false" style="color:#f6d365">نسيت إيميل الدخول؟</a>
+</div>
+</div>
+<div id="forgotEmailBox" class="hide">
+<div class="note">لو نسيتي إيميل الدخول: اكتبي بريد الاسترجاع + واحد من رموز الاسترجاع، نطلع لك إيميل الدخول (مخفي جزئيا) ونخليك تغيري كلمة المرور</div>
+<label>بريد الاسترجاع</label>
+<input id="forgotRecEmail" type="email">
+<label>رمز الاسترجاع (واحد من 10)</label>
+<input id="forgotRecCode" type="text">
+<button onclick="recoverEmail()">استرجاع إيميل الدخول</button>
+</div>
+<div id="recoveryBox" class="hide">
+<div class="note">أدخل واحد من رموز الاسترجاع الـ 10 اللي حفظتيهم في ورقة عند إنشاء الحساب - كل رمز يستعمل مرة واحدة بس، وما ينبعتش إيميل</div>
+<label>رمز الاسترجاع (يستعمل مرة واحدة)</label>
+<input id="verifyCode" type="text">
+<label>كلمة السر الجديدة</label>
+<input id="newPass1" type="password">
+<label>تأكيد كلمة السر الجديدة</label>
+<input id="newPass2" type="password">
+<button onclick="changePass()">تغيير كلمة السر</button>
+</div>
+<div id="loginMsg" class="note">
+</div>
+</div>
+<div id="adminBox" class="hide">
+<h3 style="color:#f6d365">الأسعار اليومية - 8 خانات فقط، والباقي يتحدث بروحه</h3>
+<label>الدولار الموازي</label>
+<input id="aParallel" value="11.53">
+<label>الدولار المركزي</label>
+<input id="aCentral" value="6.52">
+<label>أونصة الذهب</label>
+<input id="aOunce" value="3795">
+<label>يورو / دولار</label>
+<input id="aEuro" value="1.10">
+<label>مصر</label>
+<input id="aEgypt" value="4.60">

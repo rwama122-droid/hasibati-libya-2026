@@ -880,3 +880,77 @@ d.querySelectorAll('[style*="visibility"]').forEach(function(n){n.style.visibili
 d.querySelectorAll('[id]').forEach(function(n,i,arr){});
 h=d.innerHTML;
 }return h;
+}catch(e){return h;
+         
+}};
+
+let secs=localStorage.getItem('hasibatiSections');if(secs && secs.includes('vParallel') && secs.includes('goldNew') && secs.length>2000)document.getElementById('sections').innerHTML=sanitizeLayoutHtml(secs);else{try{localStorage.removeItem('hasibatiSections');}catch(e){}}}catch(err){}
+render();
+async function forgotSupabase(){
+  const em = (document.getElementById('loginEmail').value||'').trim();
+  const msg = document.getElementById('loginMsg');
+  if(!em){ msg.textContent='اكتبي إيميل الدخول أولا في خانة البريد الإلكتروني'; return; }
+  const r = await sendSupabaseReset(em);
+  if(r.ok) msg.textContent='تم إرسال رابط الاسترجاع إلى '+em+' - افتحي إيميلك واضغطي الرابط. لو ما وصلش، استعملي رموز الاسترجاع الورقية.';
+  else if(r.reason==='no-supabase') msg.textContent='الاسترجاع بالإيميل مش مفعّل توا (ما حطيتيش مفاتيح Supabase). استعملي رموز الاسترجاع الورقية: اضغطي هل نسيت كلمة المرور؟';
+  else msg.textContent='ما تمش الإرسال: '+(r.error||'حاولي مرة ثانية');
+}
+// PRO-FIELD-MANAGER
+function proGetCards(){return Array.from(document.querySelectorAll('#sections .card'));}
+function proGetFields(card){let l=Array.from(card.querySelectorAll(':scope > .row'));if(!l.length)l=Array.from(card.children).filter(function(e){return e.tagName!=='H2';});return l;}
+function proRefreshSelects(){var cards=proGetCards();
+var cs=document.getElementById('proCard'),ts=document.getElementById('proTargetCard');
+if(!cs)return;
+var pc=cs.value,pt=ts.value;
+cs.innerHTML='';
+ts.innerHTML='';
+cards.forEach(function(c,i){var n=c.getAttribute('data-section')||('جزء '+(i+1));
+
+var o=document.createElement('option');
+o.value=i;
+o.textContent=n;
+cs.appendChild(o);
+ts.appendChild(o.cloneNode(true));
+});
+if(pc!=='')cs.value=pc;
+if(pt!=='')ts.value=pt;
+proRefreshFields();
+};
+
+function proRefreshFields(){var cards=proGetCards();
+var ci=parseInt(document.getElementById('proCard').value||'0',10);
+var card=cards[ci];
+var fs=document.getElementById('proField');
+if(!fs||!card)return;
+var prev=fs.value;
+fs.innerHTML='';
+proGetFields(card).forEach(function(f,i){var o=document.createElement('option');
+
+o.value=i;
+o.textContent=(f.textContent||'').trim().slice(0,60)||('خانة '+(i+1));
+fs.appendChild(o);
+});
+if(prev!=='')fs.value=prev;
+proFillFieldInputs();
+};
+
+function proFillFieldInputs(){var cards=proGetCards();
+var ci=parseInt(document.getElementById('proCard').value||'0',10);
+var fi=parseInt(document.getElementById('proField').value||'0',10);
+var card=cards[ci];
+if(!card)return;
+var f=proGetFields(card)[fi];
+if(!f)return;
+var sp=f.querySelector('span'),b=f.querySelector('b');
+
+document.getElementById('proFieldLabel').value=sp?sp.textContent.trim():f.textContent.split(':')[0].trim();
+document.getElementById('proFieldValue').value=b?b.textContent.trim():(f.textContent.split(':')[1]||'').trim();
+};
+
+function proSaveField(){var cards=proGetCards();
+var ci=parseInt(document.getElementById('proCard').value||'0',10);
+var fi=parseInt(document.getElementById('proField').value||'0',10);
+var card=cards[ci];
+var f=proGetFields(card)[fi];
+if(!f)return;
+var label=document.getElementById('proFieldLabel').value.trim(); 

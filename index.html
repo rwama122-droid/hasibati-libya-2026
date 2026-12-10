@@ -1,68 +1,30 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسباتي ليبيا - أسعار الذهب والعملات</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0a1628;color:#fff;font-family:system-ui,Arial}
-.topbar{position:sticky;top:0;background:#0a1628;border-bottom:2px solid #f6d365;padding:10px 12px;display:flex;align-items:center;gap:10px;z-index:100}
-.logo{width:88px;height:88px;position:relative;flex-shrink:0}
-.logo .c1{position:absolute;inset:0;border:1px solid #f6d365;border-radius:50%}
-.logo .c2{position:absolute;inset:3px;border:3px solid #f6d365;border-radius:50%}
-.logo .c3{position:absolute;inset:6px;border:1px solid #f6d365;border-radius:50%;display:flex;align-items:center;justify-content:center}
+*{box-sizing:border-box}body{margin:0;background:#0f1a2e;color:#fff;font-family:system-ui,Arial}header{position:sticky;top:0;z-index:200;background:#0f1a2e;padding:14px 16px 12px;text-align:center;border-bottom:1px solid #d4af37;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.logo{width:88px;height:88px;min-height:88px;position:relative;display:block;margin:0 auto;flex-shrink:0}
+.logo .c1{position:absolute;inset:0;border:1px solid #d4af37;border-radius:50%}
+.logo .c2{position:absolute;inset:3px;border:3px solid #d4af37;border-radius:50%}
+.logo .c3{position:absolute;inset:6px;border:1px solid #d4af37;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .logo span{font-family:'A. Diwani','JF Diwani','Amiri',serif;font-size:22px;color:#f6d365;z-index:5}
-h1{font-size:18px;margin:0;color:#f6d365}
-.sub{font-size:12px;color:#ccc}
-.time{margin-right:auto;text-align:left;font-size:12px}
-</style>
-</head>
-<body>
-<div class="topbar">
-<div class="logo"><div class="c1"></div><div class="c2"></div><div class="c3"><span>حاسبتي</span></div></div>
-<div style="flex:1;min-width:0"><h1 style="font-size:16px;white-space:nowrap">ليبيا - حاسبتي</h1><div style="font-size:11px;color:#ccc;white-space:nowrap;overflow:hidden">HASIBATI | hasibati-libya</div></div>
-<div class="time"><div>الخميس</div><div>10-12-2026</div><div>21:30</div></div>
-</div><div style="padding:12px">
-<div style="background:#12233f;border:1px solid #f6d365;border-radius:14px;padding:12px;margin-bottom:12px">
-<h2 style="margin:0 0 10px;color:#f6d365;font-size:16px">💰 أسعار الذهب - سوق المشير طرابلس</h2>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center">
-<div style="background:#0a1628;padding:10px;border-radius:10px"><div>ذهب 24 جديد</div><b style="color:#f6d365;font-size:18px">785 د.ل</b></div>
-<div style="background:#0a1628;padding:10px;border-radius:10px"><div>ذهب 21 جديد</div><b style="color:#f6d365;font-size:18px">687 د.ل</b></div>
-<div style="background:#0a1628;padding:10px;border-radius:10px"><div>ذهب 18 جديد</div><b style="color:#f6d365;font-size:18px">589 د.ل</b></div>
-<div style="background:#0a1628;padding:10px;border-radius:10px"><div>ذهب مستعمل 21</div><b style="color:#f6d365;font-size:18px">660 د.ل</b></div>
-</div>
-</div>
-<div style="background:#12233f;border:1px solid #f6d365;border-radius:14px;padding:12px;margin-bottom:12px">
-<h2 style="margin:0 0 10px;color:#f6d365;font-size:16px">💵 العملة</h2>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center">
-<div style="background:#0a1628;padding:10px;border-radius:10px"><div>دولار موازي إغلاق</div><b style="color:#f6d365;font-size:18px">11.56</b></div>
-<div style="background:#0a1628;padding:10px;border-radius:10px"><div>دولار مركزي</div><b style="color:#f6d365;font-size:18px">6.49</b></div>
-<div style="background:#0a1628;padding:10px;border-radius:10px"><div>أونصة</div><b style="color:#f6d365;font-size:18px">3775</b></div>
-<div style="background:#0a1628;padding:10px;border-radius:10px"><div>يورو / دولار</div><b style="color:#f6d365;font-size:18px">1.09</b></div>
-</div>
-</div><div style="background:#12233f;border:1px solid #f6d365;border-radius:14px;padding:12px;margin-bottom:12px">
-<h2 style="margin:0 0 10px;color:#f6d365;font-size:16px">🧮 حاسبة الذهب</h2>
-<label>الوزن بالجرام</label>
-<input id="w" type="number" value="10" style="width:100%;padding:10px;border-radius:8px;margin:6px 0">
-<label>العيار</label>
-<select id="k" style="width:100%;padding:10px;border-radius:8px;margin:6px 0">
-<option value="687">21 - 687 د.ل</option>
-<option value="785">24 - 785 د.ل</option>
-<option value="589">18 - 589 د.ل</option>
-</select>
-<button onclick="calc()" style="width:100%;padding:12px;background:#f6d365;border:0;border-radius:8px;font-weight:bold">احسب</button>
-<div id="res" style="text-align:center;font-size:20px;color:#f6d365;margin-top:10px"></div>
-</div>
-<div style="background:#12233f;border:1px solid #f6d365;border-radius:14px;padding:12px;margin-bottom:12px;text-align:center">
-<h2 style="margin:0 0 10px;color:#f6d365;font-size:16px">📊 أسعار الإغلاق - الخميس</h2>
-<div>دولار موازي فتح 11.53 | إغلاق 11.56</div>
-<div>دولار صك 11.92 | يورو موازي 12.56 | باوند 14.75</div>
-<div style="color:#ccc;font-size:12px;margin-top:8px">المصدر: سوق المشير - طرابلس</div>
-</div>
-</div>
-<script>
-function calc(){var w=document.getElementById('w').value;var k=document.getElementById('k').value;document.getElementById('res').innerHTML=(w*k).toFixed(2)+' د.ل';}
-</script>
-</body>
-</html>
+h1{font-size:20px;margin:8px 0 2px} .sub{color:#f6d365;font-size:13px}
+.topbar{background:#111f38;padding:8px 12px;font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.banner{background:linear-gradient(90deg,#f6d365,#d4af37);color:#0f1a2e;margin:12px;border-radius:10px;padding:10px;text-align:center;font-weight:700;font-size:13px}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px 30px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
+.card h2{color:#f6d365;font-size:16px;margin:0 0 10px}
+.big{font-size:34px;color:#f6d365;font-weight:900}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:#0f1a2e;border:1px solid #334155;border-radius:10px;padding:10px}
+.mini b{color:#f6d365;font-size:18px}.tag{background:#7f1d1d;color:#fff;font-size:10px;padding:2px 6px;border-radius:20px}
+input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f1a2e;color:#fff;margin:6px 0}
+button{width:100%;padding:11px;border:0;border-radius:9px;background:linear-gradient(90deg,#f6d365,#d4af37,#b8860b);color:#0f1a2e;font-weight:800;cursor:pointer;margin:6px 0}
+.btns{display:flex;gap:8px}.btns button{background:#0f1a2e;color:#fff;border:1px solid #334155}.btns button.on{background:linear-gradient(90deg,#f6d365,#d4af37);color:#0f1a2e}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #334155;font-size:14px}
+.note{font-size:12px;color:#cbd5e1} .gold{color:#f6d365} .hide{display:none}
+footer{text-align:center;color:#94a3b8;font-size:12px;padding:14px}
+</style></head><body>
+<div class="topbar"><span id="autoDate">التاريخ التلقائي: -</span><span id="tripoliClock">ساعة طرابلس: -</span></div>
+<header><div class="logo"><div class="c1"></div><div class="c2"></div><div class="c3"><span>حاسبتي</span></div></div><h1>hasibati-libya</h1><div class="sub">أسعار الذهب والعملات في ليبيا - أسعار لحظية</div>
+<div style="margin-top:8px;font-size:12px" id="updateInfo">آخر تحديث: 6 ديسمبر 2026 - 6:00 مساء</div></header>

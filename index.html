@@ -71,7 +71,10 @@ function setTxt(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
 function fmt(n){return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function getPrices(){var d={parallel:11.53,central:6.52,ounce:3795,silverBuy:660,silverSell:620};var pv=toNum(txt('vParallel'));if(pv>0)d.parallel=pv;var ov=toNum(txt('vOunce'));if(ov>0)d.ounce=ov;return d;}
 </script>
-<!-- PART-6-HERE -->
+<script>
+function calcGold(){try{var P=getPrices();var work={24:45,21:65,18:85};var gram=function(k){return P.ounce/31.1035*P.parallel*k/24;};var sale=function(k){return gram(k)+(work[k]||65);};var priceFor=function(k,ty){if(ty==='new')return sale(k);if(ty==='buy')return gram(k)*0.96;return gram(k)*0.96-6;};var w=toNum(document.getElementById('goldW').value||'5');var kb=document.querySelector('button[data-karat].on');var k=kb?toNum(kb.getAttribute('data-karat')):21;var gb=document.querySelector('button[data-gtype].on');var ty=gb?gb.getAttribute('data-gtype'):'new';var gp=priceFor(k,ty);setTxt('calcGram',fmt(gp)+' د.ل');setTxt('calcTotalLabel','الإجمالي ('+w+' جرام)');setTxt('calcTotal',fmt(gp*w)+' د.ل');setTxt('calc10',fmt(gp*10)+' د.ل');setTxt('goldNew24',fmt(sale(24))+' د.ل');setTxt('goldNew21',fmt(sale(21))+' د.ل');setTxt('goldNew18',fmt(sale(18))+' د.ل');setTxt('goldUsed21',fmt(gram(21)*0.96-6)+' د.ل');}catch(e){}}
+</script>
+<!-- PART-7-HERE -->
 </div>
 </div>
 </body>

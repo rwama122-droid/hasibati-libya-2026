@@ -358,3 +358,78 @@ function getSupabase(){ return null; }
 <input id="aEuro" value="1.10">
 <label>مصر</label>
 <input id="aEgypt" value="4.60">
+  <label>تونس</label>
+<input id="aTun" value="3.20">
+<label>أونصة الفضة - شراء (أنت تشري من المحل)</label>
+<input id="aSilverBuy" value="660">
+<label>أونصة الفضة - بيع (أنت تبيع للمحل)</label>
+<input id="aSilverSell" value="620">
+<label>الجنيه / دولار</label>
+<input id="aPound" value="1.34">
+<button onclick="savePrices()">حفظ وتحديث (محلي + سيرفر B لو مفعّل)</button>
+<h3 style="color:#f6d365">تحرير الموقع بالكامل</h3>
+<label>تعديل عنوان الموقع</label>
+<input id="editTitle" placeholder="hasibati-libya">
+<label>تعديل الوصف تحت العنوان</label>
+<input id="editSub" placeholder="أسعار الذهب والعملات في ليبيا">
+<button onclick="saveTitle()">حفظ العنوان والوصف</button>
+<label>نص جديد - إضافة جزء</label>
+<textarea id="newSectionText" placeholder="اكتبي النص الجديد هني">
+</textarea>
+<label>اسم الجزء الجديد</label>
+<input id="newSectionName" placeholder="مثال: تنبيه السوق">
+<button onclick="addSection()">إضافة جزء جديد</button>
+<div id="sectionManager">
+</div>
+<button onclick="enableEdit()">تفعيل تعديل النصوص مباشرة على الموقع</button>
+<button onclick="disableEdit()">إيقاف تعديل النصوص</button>
+<h3 style="color:#f6d365">إدارة الحقول الاحترافية - تعديل أي خانة بروحها</h3>
+<div class="note">اختاري البطاقة، بعدين الخانة. تقدري تعدلي، تحذفي، تنقليها فوق/تحت، أو تنقليها لبطاقة ثانية. والسحب والإفلات شغال: اسحبي أي خانة أو بطاقة بيدك.</div>
+<label>البطاقة</label>
+<select id="proCard">
+</select>
+<label>الخانة داخل البطاقة</label>
+<select id="proField">
+</select>
+<label>اسم الخانة (العنوان)</label>
+<input id="proFieldLabel" placeholder="مثال: الدولار الموازي">
+<label>قيمة الخانة</label>
+<input id="proFieldValue" placeholder="مثال: 11.50">
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button onclick="proSaveField()">حفظ تعديل الخانة</button>
+<button onclick="proEditWithPen()">✏️ تعديل بالقلم - اضغطي وعدلي مباشرة</button>
+<button onclick="proStopPen()">⏹️ إيقاف القلم</button>
+<button onclick="proDeleteField()">حذف الخانة</button>
+<button onclick="proMoveField(-1)">فوق ↑</button>
+<button onclick="proMoveField(1)">تحت ↓</button>
+</div>
+<label>نقل الخانة إلى بطاقة ثانية</label>
+<select id="proTargetCard">
+</select>
+<button onclick="proMoveFieldToCard()">نقل الخانة للبطاقة المختارة</button>
+<label>إضافة خانة جديدة للبطاقة المختارة</label>
+<input id="proNewLabel" placeholder="اسم الخانة الجديدة">
+<input id="proNewValue" placeholder="قيمة الخانة الجديدة">
+<button onclick="proAddField()">إضافة خانة جديدة</button>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button onclick="proSaveLayout()">حفظ التخطيط في السيرفر (KV) + محلي</button>
+<button onclick="proLoadLayout()">استرجاع التخطيط من السيرفر</button>
+</div>
+<div id="proMsg" class="note">
+</div>
+<h3 style="color:#f6d365">الحماية والنسخ الاحتياطي - زي المواقع الاحترافية</h3>
+<div class="note">الجلسة تنتهي تلقائيا بعد 30 دقيقة أو 10 دقائق بدون حركة. رموز الاسترجاع المتبقية: <b id="recCodesLeft">-</b>
+</div>
+<button onclick="exportBackup()">تصدير نسخة مشفرة (Backup)</button>
+<label>استيراد نسخة مشفرة</label>
+<input id="importFile" type="file" accept=".json">
+<input id="importPass" type="password" placeholder="كلمة مرور النسخة">
+<button onclick="importBackup()">استيراد النسخة</button>
+<button onclick="showAudit()">عرض سجل الدخول (Audit Log)</button>
+<div id="auditBox" class="note hide">
+</div>
+<button onclick="logout()">تسجيل خروج</button>
+</div>
+</div>
+<footer>تنبيه: الأسعار من السوق - تأكد من محلك - آخر تحديث مع ساعة التحديث - 2026</footer>
+</div>

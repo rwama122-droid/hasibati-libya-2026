@@ -650,3 +650,83 @@ document.getElementById('aSilverBuy').value=S.silverBuy;
 document.getElementById('aSilverSell').value=S.silverSell;
 document.getElementById('aPound').value=S.pound;
 return}if(v[k]<ranges[k][0]||v[k]>ranges[k]
+return}}if(v.parallel<v.central){alert('خطأ: الدولار الموازي لازم يكون أكبر من أو يساوي المركزي - ما تمش الحفظ');
+return}if(v.silverBuy<=v.silverSell){alert('خطأ: الفضة شراء لازم يكون أكبر من الفضة بيع - ما تمش الحفظ');
+return}S.parallel=v.parallel;
+S.central=v.central;
+S.ounce=v.ounce;
+S.euro=v.euro;
+         S.egypt=v.egypt;
+S.tun=v.tun;
+S.silverBuy=v.silverBuy;
+S.silverSell=v.silverSell;
+S.pound=v.pound;
+let now=new Date();
+let txt='آخر تحديث: '+now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()+' '+now.getHours()+':'+now.getMinutes();
+document.getElementById('updateInfo').textContent=txt;
+document.getElementById('updateInfoTop').textContent=txt;
+
+try{localStorage.setItem('hasibatiPrices',JSON.stringify(S));
+localStorage.setItem('hasibatiUpdate',txt)}catch(err){}render();
+alert('تم الحفظ والتحديث - الأسعار محفوظة وما تضيعش مع Refresh')};
+
+function saveTitle(){let t=document.getElementById('editTitle').value.trim(),s=document.getElementById('editSub').value.trim();
+if(t)document.getElementById('siteTitle').textContent=t;
+if(s)document.getElementById('siteSub').textContent=s;
+try{localStorage.setItem('hasibatiTitle',document.getElementById('siteTitle').textContent);
+
+localStorage.setItem('hasibatiSub',document.getElementById('siteSub').textContent)}catch(err){}alert('تم حفظ العنوان والوصف - محفوظ وما يضيعش')};
+
+function addSection(){let name=document.getElementById('newSectionName').value.trim()||'جزء جديد',txt=document.getElementById('newSectionText').value.trim();
+if(!txt){alert('اكتبي النص أولا');
+return}if(name.length>60||txt.length>2000){alert('النص طويل بزاف - الاسم 60 حرف والنص 2000 حرف كحد أقصى');
+return}let d=document.createElement('div');
+
+d.className='card';
+d.setAttribute('data-section',name);
+let h=document.createElement('h2');
+h.textContent=name;
+let dv=document.createElement('div');
+dv.textContent=txt;
+d.appendChild(h);
+d.appendChild(dv);
+document.getElementById('sections').appendChild(d);
+document.getElementById('newSectionText').value='';
+
+document.getElementById('newSectionName').value='';
+buildManager();
+saveSections();
+alert('تمت إضافة الجزء')};
+
+function saveSections(){try{localStorage.setItem('hasibatiSections',document.getElementById('sections').innerHTML)}catch(err){}}
+function buildManager(){try{let c=document.getElementById('sections');
+if(!c)return;
+let mgr=document.getElementById('sectionManager');
+if(!mgr)return;
+mgr.innerHTML='';
+c.querySelectorAll('.card').forEach((el,i)=>{let n=el.getAttribute('data-section')||('جزء '+(i+1));
+let row=document.createElement('div');
+
+row.className='adminRow';
+let b=document.createElement('b');
+b.style.flex='1';
+b.textContent=n;
+row.appendChild(b);
+let mk=function(txt,fn){let btn=document.createElement('button');
+btn.textContent=txt;
+btn.onclick=function(){fn()};
+row.appendChild(btn)};
+mk('فوق ↑',function(){moveSection(n,-1)});
+mk('تحت ↓',function(){moveSection(n,1)});
+
+mk('تعديل',function(){editSection(n)});
+mk('حذف',function(){deleteSection(n)});
+mgr.appendChild(row)})}catch(e){}};
+
+function moveSection(name,dir){let cards=[...document.querySelectorAll('#sections .card')];
+let idx=cards.findIndex(e=>e.getAttribute('data-section')===name);
+if(idx<0)return;
+let ni=idx+dir;
+if(ni<0||ni>=cards.length)return;
+let parent=document.getElementById('sections');
+if(dir===-1)parent.insertBefore(cards[idx],cards[ni]);          

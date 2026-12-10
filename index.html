@@ -433,3 +433,153 @@ function getSupabase(){ return null; }
 </div>
 <footer>تنبيه: الأسعار من السوق - تأكد من محلك - آخر تحديث مع ساعة التحديث - 2026</footer>
 </div>
+    <script>
+let S={parallel:11.53,central:6.52,ounce:3795,euro:1.10,egypt:4.60,tun:3.20,silverBuy:660,silverSell:620,pound:1.34};
+let karat=21,gtype='new',rkarat=21,work={24:45,21:65,18:85};
+let savedEmail=localStorage.getItem('adminEmail')||'', savedHash=localStorage.getItem('adminHash')||'';
+function hash(s){let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0}return 'h'+h}
+function hashStrong(s){let h=2166136261;for(let r=0;r<1000;r++){for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=r}return 'hs'+(h>>>0).toString(36)}
+function passHash(email,pass){return hashStrong(email+'|'+pass+'|hasibati-salt-2026')}
+async function pbkdf2Hash(pass,saltHex){try{let enc=new TextEncoder();
+let key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
+let salt=new Uint8Array(saltHex.match(/.{1,2}/g).map(function(h){return parseInt(h,16)}));
+let bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:100000,hash:'SHA-256'},key,256);
+
+return Array.from(new Uint8Array(bits)).map(function(b){return b.toString(16).padStart(2,'0')}).join('')}catch(e){return passHash('pbkdf2-fallback',pass+saltHex)}};
+
+function randHex(n){let a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a).map(function(b){return b.toString(16).padStart(2,'0')}).join('')}
+function randCode(){let a=new Uint8Array(4);crypto.getRandomValues(a);let n=0;for(let i=0;i<4;i++)n=(n*256+a[i])%900000;return String(100000+n)}
+function passStrong(p){return p.length>=8&&/[A-Za-z]/.test(p)&&/[0-9]/.test(p)}
+function auditLog(ev,ok){try{let logs=JSON.parse(localStorage.getItem('auditLog')||'[]');logs.push({t:new Date().toISOString(),ev:ev,ok:ok});if(logs.length>50)logs=logs.slice(-50);localStorage.setItem('auditLog',JSON.stringify(logs))}catch(e){}}
+let sessionTimer=null, idleTimer=null;
+function createSession(){let exp=Date.now()+30*60*1000;sessionStorage.setItem('hasibatiSession',JSON.stringify({email:savedEmail,exp:exp}));resetIdle()}
+function checkSession(){try{let s=JSON.parse(sessionStorage.getItem('hasibatiSession')||'null');if(!s||Date.now()>s.exp){return false}return true}catch(e){return false}}
+function resetIdle(){if(idleTimer)clearTimeout(idleTimer);idleTimer=setTimeout(function(){logout();alert('انتهت الجلسة بعد 10 دقائق بدون حركة - سجلي دخول من جديد')},10*60*1000)}
+document.addEventListener('click',function(){if(!document.getElementById('adminBox').classList.contains('hide'))resetIdle()});
+document.addEventListener('keydown',function(){if(!document.getElementById('adminBox').classList.contains('hide'))resetIdle()});
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function findCardByName(name){let cards=document.querySelectorAll('#sections .card');for(let i=0;i<cards.length;i++){if(cards[i].getAttribute('data-section')===name)return cards[i]}return null}
+let loginFails=parseInt(localStorage.getItem('loginFails')||'0',10)||0, lockUntil=parseInt(localStorage.getItem('lockUntil')||'0',10)||0;
+function isLocked(){if(lockUntil&&Date.now()<lockUntil)return true;if(lockUntil&&Date.now()>=lockUntil){loginFails=0;lockUntil=0;localStorage.removeItem('loginFails');localStorage.removeItem('lockUntil')}return false}
+function lockMins(){return Math.ceil((lockUntil-Date.now())/60000)}
+function registerFail(){loginFails++;if(loginFails>=3){lockUntil=Date.now()+15*60*1000;localStorage.setItem('lockUntil',String(lockUntil));loginFails=0;localStorage.setItem('loginFails','0');return 'locked'}localStorage.setItem('loginFails',String(loginFails));return 'fail'}
+function resetFails(){loginFails=0;lockUntil=0;localStorage.removeItem('loginFails');localStorage.removeItem('lockUntil')}
+function gram(k){let g24=S.ounce/31.1035*S.parallel;return g24*k/24}
+function sale(k){return gram(k)+work[k]}
+function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function setTxt(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
+function render(){
+setTxt('vParallel',S.parallel);
+setTxt('vCentral',S.central);
+let d=S.parallel-S.central;setTxt('vDiff',d.toFixed(2));
+setTxt('vDiffPct',(d/S.central*100).toFixed(2)+'%');
+setTxt('vEuroPar',fmt(S.parallel*S.euro));
+setTxt('vEuroOff',fmt(S.central*S.euro));
+setTxt('vEuroRate',S.euro);
+setTxt('vEgypt',S.egypt);
+setTxt('vEgyptRev',Math.round(1000/S.egypt));
+setTxt('vEgypt100Dollar',fmt(100*S.parallel*S.egypt));
+setTxt('vTun',S.tun);
+setTxt('vTun100',(100/S.tun).toFixed(2));setTxt('vTun100Rev',Math.round(100*S.tun));
+setTxt('vPoundLyd',fmt(S.parallel*S.pound)+' د.ل');
+setTxt('vPoundUsd',S.pound+' $');
+setTxt('vPoundOff',fmt(S.central*S.pound)+' د.ل');
+setTxt('vOunce',S.ounce);
+setTxt('vOunceLyd',fmt(S.ounce*S.parallel)+' د.ل');
+setTxt('vSilverGramBuy',fmt(S.silverBuy/31.1035)+' د.ل');
+setTxt('vSilverGramSell',fmt(S.silverSell/31.1035)+' د.ل');
+let gn='';[24,21,18].forEach(k=>{gn+='<div class="row">
+<span>عيار '+k+'</span>
+<b>كسر '+fmt(gram(k))+' - بيع '+fmt(sale(k))+'</b>
+</div>
+<div class="row">
+<span>10 جرام</span>
+<b>'+fmt(sale(k)*10)+'</b>
+</div>
+<div class="row">
+<span>100 جرام</span>
+<b>'+fmt(sale(k)*100)+'</b>
+</div>'});var _gn=document.getElementById('goldNew');if(_gn)_gn.innerHTML=gn;
+let gu='';[24,21,18].forEach(k=>{let buy=gram(k)*0.96;gu+='<div class="row">
+<span>عيار '+k+' شراء المستعمل</span>
+<b>'+fmt(buy)+'</b>
+</div>
+<div class="row">
+<span>بيع المحل</span>
+<b>'+fmt(buy-6)+'</b>
+</div>'});var _gu=document.getElementById('goldUsed');if(_gu)_gu.innerHTML=gu;
+                                 try{calcGold();}catch(e){} try{calcRev();}catch(e){} try{calcSilver();}catch(e){} try{buildManager();}catch(e){} try{if(typeof proInitDrag==='function')proInitDrag();}catch(e){}
+}
+function priceFor(k,t){if(t==='new')return sale(k);if(t==='buy')return gram(k)*0.96;return gram(k)*0.96-6}
+function toNum(v){if(v==null)return 0;var s=String(v).trim();var m={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','،':'.',',':''};s=s.replace(/[٠-٩۰-۹،,]/g,function(c){return m[c]!==undefined?m[c]:c;});s=s.replace(/[^0-9.\-]/g,'');var n=parseFloat(s);return isNaN(n)?0:n;}
+function calcGold(){var _gw=document.getElementById('goldW');let w=_gw?toNum(_gw.value):0;let p=priceFor(karat,gtype);setTxt('calcGram',fmt(p));setTxt('calcTotalLabel','الإجمالي ('+w+' جرام)');setTxt('calcTotal',fmt(p*w));setTxt('calc10',fmt(p*10));}
+function calcRev(){var _ra=document.getElementById('revAmt');let a=_ra?toNum(_ra.value):0;let p=sale(rkarat);setTxt('revOut','(عيار '+rkarat+' جديد) '+ (a/p).toFixed(3)+' جرام');var _rr=document.getElementById('revRows');if(_rr)_rr.innerHTML=[5,10,20].map(x=>'<div class="row">
+<span>'+x+' جرام</span>
+<b>'+fmt(p*x)+' د.ل</b>
+</div>').join('')}
+function calcSilver(){var _sw=document.getElementById('silverW');let w=_sw?toNum(_sw.value):0;setTxt('silverBuyOut',fmt(w*S.silverBuy/31.1035)+' د.ل');setTxt('silverSellOut',fmt(w*S.silverSell/31.1035)+' د.ل');}
+document.addEventListener('click',e=>{let b=e.target.closest('button[data-karat]');
+if(b){karat=+b.dataset.karat;
+document.querySelectorAll('[data-karat]').forEach(x=>x.classList.toggle('on',x===b));
+calcGold()}let b2=e.target.closest('button[data-gtype]');
+if(b2){gtype=b2.dataset.gtype;
+document.querySelectorAll('[data-gtype]').forEach(x=>x.classList.toggle('on',x===b2));
+
+calcGold()}let b3=e.target.closest('button[data-rkarat]');
+if(b3){rkarat=+b3.dataset.rkarat;
+document.querySelectorAll('[data-rkarat]').forEach(x=>x.classList.toggle('on',x===b3));
+calcRev()}});
+;
+
+document.addEventListener('input',function(e){if(e.target&&['goldW','revAmt','silverW'].includes(e.target.id)){try{render()}catch(err){}}});
+function updateClock(){try{let now=new Date();
+var timeStr=new Intl.DateTimeFormat('ar-LY',{timeZone:'Africa/Tripoli',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(now);
+var dateStr=new Intl.DateTimeFormat('ar-LY',{timeZone:'Africa/Tripoli',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+var _ad=document.getElementById('autoDate');
+if(_ad)_ad.textContent='التاريخ التلقائي: '+dateStr;
+var _tc=document.getElementById('tripoliClock');
+if(_tc)_tc.textContent='ساعة طرابلس: '+timeStr;
+
+}catch(e){}}updateClock();setInterval(updateClock,1000);
+updateClock();
+;
+
+function firstSave(){return (async function(){if(savedHash){document.getElementById('loginMsg').textContent='حساب موجود بالفعل - ادخلي من شاشة الدخول، وما تقدريش تنشئي حساب جديد فوقه';
+showNormal();
+return}let e=document.getElementById('loginEmail').value.trim(),r=document.getElementById('recoveryEmail').value.trim(),p1=document.getElementById('pass1').value,p2=document.getElementById('pass2').value;
+
+if(!e||!r||!p1||p1!==p2){document.getElementById('loginMsg').textContent='أكمل كل الخانات وتأكد أن كلمتي السر متطابقتين';
+return}if(!passStrong(p1)){document.getElementById('loginMsg').textContent='كلمة السر لازم 8 أحرف على الأقل، فيها حرف ورقم - مثال: Hasibati2026';
+return}let salt=randHex(16);
+let ph=await pbkdf2Hash(p1,salt);
+
+let codes=[];
+let hashed=[];
+for(let i=0;
+i<10;
+i++){let c=randCode();
+codes.push(c);
+hashed.push(await pbkdf2Hash(c,salt))}localStorage.setItem('adminEmail',e);
+localStorage.setItem('recoveryEmail',r);
+localStorage.setItem('adminSalt',salt);
+localStorage.setItem('adminHash',ph);
+localStorage.setItem('adminPassVer','pbkdf2');
+
+localStorage.setItem('adminRecoveryHashes',JSON.stringify(hashed));
+localStorage.removeItem('adminRecoveryHash');
+savedEmail=e;
+savedHash=ph;
+auditLog('create_account',true);
+document.getElementById('recoveryCodesList').textContent=codes.join('\n');
+document.getElementById('recoveryCodesBox').classList.remove('hide');
+
+document.getElementById('loginMsg').textContent='تم الحفظ - احفظي الـ 10 رموز اللي فوق في ورقة آمنة - لن تظهر مرة أخرى';
+showNormal()})()};
+
+function showNormal(){document.getElementById('firstSetup').classList.add('hide');document.getElementById('normalLogin').classList.remove('hide')}
+function doLogin(){return (async function(){if(isLocked()){document.getElementById('loginMsg').textContent='الحساب مقفل 15 دقيقة بعد 3 محاولات غلط - باقي '+lockMins()+' دقيقة';
+return}let e=document.getElementById('loginEmail').value.trim(),p=document.getElementById('loginPass').value;
+let ok=false;
+
+let ver=localStorage.getItem('adminPassVer')||'';
+let salt=localStorage.getItem('adminSalt')||'';

@@ -1410,3 +1410,13 @@ if(location.hash.includes('admin')) v3showAdmin();
   function prices(){var d={parallel:11.53,central:6.52,ounce:3795,silverBuy:660,silverSell:620};try{var sp=JSON.parse(localStorage.getItem('hasibatiPrices')||'null');if(sp){if(sp.parallel)d.parallel=toNum(sp.parallel);if(sp.ounce)d.ounce=toNum(sp.ounce);if(sp.silverBuy)d.silverBuy=toNum(sp.silverBuy);if(sp.silverSell)d.silverSell=toNum(sp.silverSell);}}catch(e){}var pv=toNum(txt('vParallel'));if(pv>0)d.parallel=pv;var ov=toNum(txt('vOunce'));if(ov>0)d.ounce=ov;return d;}
   function onVal(attr,def){var b=document.querySelector('button['+attr+'].on');if(b)return b.getAttribute(attr);return def;}
   function run(){try{var P=prices();var work={24:45,21:65,18:85};var gram=function(k){return P.ounce/31.1035*P.parallel*k/24;};var sale=function(k){return gram(k)+(work[k]||65);};var priceFor=function(k,ty){if(ty==='new')return sale(k);if(ty==='buy')return gram(k)*0.96;return gram(k)*0.96-6;};var w=toNum(document.getElementById('gold
+  document.addEventListener('input',function(e){if(e.target&&['goldW','revAmt','silverW'].indexOf(e.target.id)>=0)run();});
+  document.addEventListener('change',function(e){if(e.target&&['goldW','revAmt','silverW'].indexOf(e.target.id)>=0)run();});
+  document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button[data-karat],button[data-gtype],button[data-rkarat]'):null;if(b)setTimeout(run,30);});
+  try{var sec=document.getElementById('sections');if(sec&&window.MutationObserver){new MutationObserver(function(){run();}).observe(sec,{childList:true,subtree:true,characterData:true});}}catch(e){}
+  run();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);setTimeout(run,300);setTimeout(run,1000);setTimeout(run,2000);setInterval(run,800);
+})();
+
+</script>
+</body>
+</html>

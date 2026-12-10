@@ -1029,3 +1029,153 @@ row.appendChild(b);
 card.appendChild(row);
 document.getElementById('proNewLabel').value='';
 document.getElementById('proNewValue').value='';
+proAfterChange('تمت اضافة الخانة الجديدة');
+proInitDrag();
+};
+
+function proEditWithPen(){ window.__proEditing=true;
+var cards=proGetCards();
+var ci=parseInt(document.getElementById('proCard').value||'0',10);
+var fi=parseInt(document.getElementById('proField').value||'0',10);
+var card=cards[ci];
+var f=proGetFields(card)[fi];
+if(!f){ document.getElementById('proMsg').textContent='اختاري الخانة أولا';
+
+return;
+} f.contentEditable=true;
+f.style.outline='2px solid #f6d365';
+f.focus();
+document.getElementById('proMsg').textContent='القلم شغال ✏️ - عدلي النص توا بالكيبورد، وبعدها اضغطي إيقاف القلم للحفظ';
+};
+
+function proStopPen(){ window.__proEditing=false;
+document.querySelectorAll('#sections .card, #sections .card *').forEach(function(el){ try{ el.contentEditable=false;
+}catch(e){} el.style.outline='';
+});
+try{ localStorage.setItem('hasibatiSections',document.getElementById('sections').innerHTML);
+}catch(e){} document.getElementById('proMsg').textContent='تم إيقاف القلم وتم الحفظ - السحب رجع يخدم';
+
+};
+
+function proAfterChange(msg){document.getElementById('proMsg').textContent=msg;
+try{localStorage.setItem('hasibatiSections',document.getElementById('sections').innerHTML);
+}catch(e){}try{localStorage.setItem('hasibatiLayout',document.getElementById('sections').innerHTML);
+}catch(e){}proRefreshSelects();
+
+if(typeof buildManager==='function')buildManager();
+if(typeof render==='function'){try{render();
+}catch(e){}}};
+
+var _dragField=null,_dragCard=null;
+function proInitDrag(){
+  function cleanupOrphans(){try{document.querySelectorAll('body > .pro-ghost-orphan, body > div[data-pro-placeholder="1"]').forEach(function(n){n.remove();});}catch(e){}}
+  function makeDraggable(el, isCard){
+    if(!el||el.dataset.dragBound) return; if(el.classList && (el.classList.contains('grid')||el.classList.contains('mini'))) return; el.dataset.dragBound='1';
+    el.style.touchAction='auto'; el.style.userSelect='auto'; el.style.cursor='grab';
+    var startX=0, startY=0, dragging=false, pressTimer=null, ghost=null, placeholder=null;
+    function cleanup(){
+      if(pressTimer){clearTimeout(pressTimer); pressTimer=null;}
+      if(!dragging && !ghost && !placeholder) return;
+      dragging=false; el.classList.remove('pro-dragging'); el.style.cursor='grab'; el.style.visibility='';
+      if(ghost){try{ghost.remove();}catch(e){} ghost=null;}
+      if(placeholder){try{if(placeholder.parentNode && el.parentNode && el.style.visibility==='hidden'){placeholder.parentNode.insertBefore(el, placeholder);} placeholder.remove();}catch(e){} placeholder=null;}
+      if(window.__dragEl===el) window.__dragEl=null;
+      el.style.visibility='';
+    }
+    function endDrag(e){
+      if(pressTimer){clearTimeout(pressTimer); pressTimer=null;}
+      if(!dragging) return;
+      dragging=false; el.classList.remove('pro-dragging'); el.style.cursor='grab'; el.style.visibility='';
+      if(ghost){try{ghost.remove();}catch(e){} ghost=null;}
+      if(placeholder && placeholder.parentNode){
+        try{placeholder.parentNode.insertBefore(el, placeholder);}catch(e){}
+        try{placeholder.remove();}catch(e){}
+        try{proAfterChange(isCard ? 'تم تحريك المربع بالكامل بالضغط والسحب' : 'تم إعادة ترتيب الحقل بالضغط والسحب');}catch(e){}
+      }
+      placeholder=null;
+      if(window.__dragEl===el) window.__dragEl=null;
+    }
+    el.addEventListener('pointerdown', function(e){
+      if(window.__proEditing) return;
+      // السحب بس لما الإدارة مفتوحة - الكلاس الصح هو 'hide' مش 'hidden' - و loginBox ما يفعلش السحب
+      try{var _ab=document.getElementById('adminBox');if(!_ab||_ab.classList.contains('hide')) return;}catch(e){return;}
+      if(window.__dragEl && window.__dragEl!==el) return;
+      if(el.closest && el.closest('[contenteditable=true]')) return;
+      if(e.target.closest('button,input,select,textarea,a')) return;
+      // منع التداخل الكارثي: لو تسحبي حقل داخل صندوق، الصندوق ما يتحركش - الحقل بس
+      if(isCard && e.target.closest && e.target.closest('#sections .card > .row')) return;
+            cleanupOrphans();
+      // لو فيه سحب قديم عالق، نظفه قبل ما نبدا جديد
+      if(ghost || placeholder) cleanup();
+      startX=e.clientX; startY=e.clientY;
+      // الغي اي مؤقت قديم
+      if(pressTimer){clearTimeout(pressTimer); pressTimer=null;}
+      var pid=e.pointerId;
+      pressTimer=setTimeout(function(){
+        if(window.__dragEl && window.__dragEl!==el) return;
+        window.__dragEl=el;
+        dragging=true; el.classList.add('pro-dragging'); el.style.cursor='grabbing';
+        ghost=el.cloneNode(true);
+        // شيل كل الـ IDs من النسخة باش ما يتضاعفش العنصر وما يتلخبطش العرض
+        try{ghost.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id');}); ghost.removeAttribute('id');}catch(e){}
+        ghost.classList.add('pro-ghost-orphan');
+        ghost.style.position='fixed';
+ghost.style.left=(e.clientX-40)+'px';
+ghost.style.top=(e.clientY-20)+'px';
+ghost.style.width=el.offsetWidth+'px';
+ghost.style.opacity='0.85';
+ghost.style.pointerEvents='none';
+ghost.style.zIndex='9999';
+ghost.style.boxShadow='0 10px 30px rgba(0,0,0,.4)';
+ghost.style.margin='0';
+
+;
+
+        document.body.appendChild(ghost);
+        placeholder=document.createElement('div');
+placeholder.setAttribute('data-pro-placeholder','1');
+placeholder.style.height=el.offsetHeight+'px';
+placeholder.style.border='2px dashed #f6d365';
+placeholder.style.borderRadius='10px';
+placeholder.style.margin='8px 0';
+placeholder.style.pointerEvents='none';
+
+;
+
+        try{el.parentNode.insertBefore(placeholder, el);}catch(e){}
+        el.style.visibility='hidden';
+        try{el.setPointerCapture(pid);}catch(err){}
+        // أمان: لو pointerup ضاع، نظف بعد 5 ثواني وما تخليش نسخة عالقة
+        setTimeout(function(){if(dragging && window.__dragEl===el){endDrag();}}, 5000);
+      }, 180);
+    });
+    el.addEventListener('pointermove', function(e){
+      if(!dragging && pressTimer && Math.abs(e.clientY-startY)>12 && Math.abs(e.clientY-startY)>Math.abs(e.clientX-startX)){clearTimeout(pressTimer); pressTimer=null; return;}
+      if(!dragging || window.__dragEl!==el) return;
+      if(ghost){ghost.style.left=(e.clientX-40)+'px'; ghost.style.top=(e.clientY-20)+'px';}
+      var under=document.elementFromPoint(e.clientX, e.clientY);
+      if(!under || !under.closest) return;
+      if(isCard){
+        var targetCard=under.closest('#sections .card');
+        if(targetCard && targetCard!==el && targetCard!==placeholder && targetCard.parentNode===placeholder.parentNode){
+          var rect=targetCard.getBoundingClientRect();
+          if(e.clientY < rect.top + rect.height/2) targetCard.parentNode.insertBefore(placeholder, targetCard);
+          else targetCard.parentNode.insertBefore(placeholder, targetCard.nextSibling);
+        }
+      } else {
+        var targetField=under.closest('#sections .card > .row');
+        var targetCard2=under.closest('#sections .card');
+        if(targetField && targetField!==el && targetField!==placeholder && targetField.parentNode===placeholder.parentNode){
+          var r2=targetField.getBoundingClientRect();
+          if(e.clientY < r2.top + r2.height/2) targetField.parentNode.insertBefore(placeholder, targetField);
+          else targetField.parentNode.insertBefore(placeholder, targetField.nextSibling);
+        } else if(targetCard2 && !targetField && placeholder.parentNode!==targetCard2){
+          // ما ننقلش الحقل لصندوق ثاني تلقائيا - خليه في صندوقه باش ما يتضاعفش
+        }
+      }
+    });
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+    el.addEventListener('lostpointercapture', function(){if(dragging) endDrag();});
+    el.addEventListener('pointerleave', function(){if(pressTimer){clearTimeout(pressTimer); pressTimer=null;}});
+  }

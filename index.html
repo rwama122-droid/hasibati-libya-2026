@@ -85,6 +85,36 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e
 function tick(){try{var d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('ar-LY');}catch(e){}}
 setInterval(tick,1000);tick();runAll();setTimeout(runAll,500);
 </script>
+<div class="card" id="adminCard" style="display:none"><h2>🔐 الإدارة - تعديل الأسعار</h2>
+<p class="small">غيري السعر وديري حفظ - يتغير في الموقع طول.</p>
+<label>دولار موازي - فتح</label><input id="aParallelOpen" value="11.30">
+<label>دولار موازي - الآن</label><input id="aParallel" value="11.53">
+<label>دولار موازي - إقفال</label><input id="aParallelClose" value="11.53">
+<label>دولار مركزي</label><input id="aCentral" value="6.52">
+<label>أونصة الذهب $</label><input id="aOunce" value="3795">
+<label>يورو موازي</label><input id="aEuro" value="12.90">
+<button type="button" onclick="saveAdmin()" style="width:100%;margin-top:10px;background:#f6d365;color:#111">💾 حفظ الأسعار</button>
+</div>
+<button type="button" onclick="showAdmin()" style="width:100%;background:transparent;color:#888;font-size:12px">.</button>
+<script>
+function showAdmin(){var p=prompt('كلمة السر؟');if(p==='1234'){document.getElementById('adminCard').style.display='block';}else{alert('خطأ');}}
+function saveAdmin(){function v(id){return document.getElementById(id).value;}setTxt('vParallelOpen',v('aParallelOpen')+' د.ل');setTxt('vParallel',v('aParallel')+' د.ل');setTxt('vParallelClose',v('aParallelClose')+' د.ل');setTxt('vCentral',v('aCentral')+' د.ل');setTxt('vOunce',v('aOunce')+' $');setTxt('vEuro',v('aEuro')+' د.ل');localStorage.setItem('hasibatiPrices',JSON.stringify({parallel:v('aParallel'),central:v('aCentral'),ounce:v('aOunce')}));runAll();alert('تم الحفظ ✅');}
+</script>
+<div class="card"><h2>📈 الدولار - آخر 7 أيام</h2>
+<canvas id="chart7" width="320" height="140" style="width:100%"></canvas>
+<div id="weekList">
+<div class="row"><span>اليوم - الآن</span><b>11.53 د.ل</b></div>
+<div class="row"><span>أمس</span><b>11.45 د.ل</b></div>
+<div class="row"><span>قبل يومين</span><b>11.40 د.ل</b></div>
+<div class="row"><span>قبل 3 أيام</span><b>11.35 د.ل</b></div>
+<div class="row"><span>قبل 4 أيام</span><b>11.30 د.ل</b></div>
+<div class="row"><span>قبل 5 أيام</span><b>11.25 د.ل</b></div>
+<div class="row"><span>قبل 6 أيام</span><b>11.20 د.ل</b></div>
+</div>
+</div>
+<script>
+try{var c=document.getElementById('chart7');var x=c.getContext('2d');var vals=[11.20,11.25,11.30,11.35,11.40,11.45,11.53];var W=c.width,H=c.height;var mn=11.0,mx=11.7;x.clearRect(0,0,W,H);x.beginPath();vals.forEach(function(v,i){var px=10+i*(W-20)/6;var py=H-10-((v-mn)/(mx-mn))*(H-30);if(i==0)x.moveTo(px,py);else x.lineTo(px,py);});x.strokeStyle='#8a6d00';x.lineWidth=3;x.stroke();vals.forEach(function(v,i){var px=10+i*(W-20)/6;var py=H-10-((v-mn)/(mx-mn))*(H-30);x.beginPath();x.arc(px,py,4,0,7);x.fillStyle='#f6d365';x.fill();});}catch(e){}
+</script>
 <!-- ADDITIONS-HERE -->
 </div>
 </div>

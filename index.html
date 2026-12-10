@@ -1179,3 +1179,125 @@ placeholder.style.pointerEvents='none';
     el.addEventListener('lostpointercapture', function(){if(dragging) endDrag();});
     el.addEventListener('pointerleave', function(){if(pressTimer){clearTimeout(pressTimer); pressTimer=null;}});
   }
+  proGetCards().forEach(function(card){ makeDraggable(card, true); });
+  document.querySelectorAll('#sections .card > .row').forEach(function(f){ makeDraggable(f, false); });
+}
+async function proSaveLayout(){var html=document.getElementById('sections').innerHTML;
+try{localStorage.setItem('hasibatiLayout',html);
+}catch(e){}if(!BC_CONFIG.workerApi){document.getElementById('proMsg').textContent='تم الحفظ محليا. فعلي workerApi في BC_CONFIG باش ينحفظ في السيرفر.';
+return;
+}var token=prompt('اكتبي ADMIN_TOKEN اللي حطيتيه في Cloudflare:');
+
+if(!token)return;
+try{var r=await fetch(BC_CONFIG.workerApi+"/api/layout",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({html:html})});
+document.getElementById('proMsg').textContent=r.ok?'تم الحفظ في السيرفر KV - الزوار يشوفو التعديل':'ما تمش الحفظ في السيرفر - تاكدي من ADMIN_TOKEN و KV';
+
+}catch(e){document.getElementById('proMsg').textContent='ما تمش الاتصال بالسيرفر - تم الحفظ محليا فقط';
+}};
+
+async function proLoadLayout(){if(!BC_CONFIG.workerApi){document.getElementById('proMsg').textContent='workerApi مش مفعل - نسترجع من المحلي';
+var h=localStorage.getItem('hasibatiLayout');
+if(h)document.getElementById('sections').innerHTML=sanitizeLayoutHtml(h);
+proRefreshSelects();
+proInitDrag();
+return;
+
+}try{var r=await fetch(BC_CONFIG.workerApi+"/api/layout");
+if(!r.ok)throw new Error('no');
+var d=await r.json();
+if(d&&d.html){document.getElementById('sections').innerHTML=sanitizeLayoutHtml(d.html);
+try{localStorage.setItem('hasibatiLayout',d.html);
+}catch(e){}proRefreshSelects();
+proInitDrag();
+document.getElementById('proMsg').textContent='تم استرجاع التخطيط من السيرفر';
+
+}else{document.getElementById('proMsg').textContent='ما فيش تخطيط محفوظ في السيرفر توا';
+}}catch(e){document.getElementById('proMsg').textContent='ما تمش الاتصال بالسيرفر';
+}};
+
+document.addEventListener('DOMContentLoaded',function(){try{document.querySelectorAll('#sections .card, #sections .card .row').forEach(function(n){n.style.visibility='';
+});
+document.querySelectorAll('.pro-ghost-orphan,[data-pro-placeholder="1"]').forEach(function(n){n.remove();
+});
+}catch(e){} var pc=document.getElementById('proCard');
+
+if(pc){pc.addEventListener('change',proRefreshFields);
+var pf=document.getElementById('proField');
+if(pf)pf.addEventListener('change',proFillFieldInputs);
+}proRefreshSelects();
+proInitDrag();
+});
+;
+
+</script>
+<script>
+// إصلاح التاريخ والوقت + أسعار احتياطية - يخدم حتى لو Cloudflare تأخر
+(function(){
+  
+function v3showAdmin(){
+  try{ var ab=document.getElementById('adminBox'); if(!ab || ab.classList.contains('hide')) return; }catch(e){ return; }
+  var b=document.getElementById('v3bar'); if(b) b.style.display='flex';
+  try{ if(!v3OriginalHTML) v3OriginalHTML=document.getElementById('sections').innerHTML; }catch(e){}
+}
+var v3History=[]; var v3OriginalHTML=''; var v3MoveMode=false;
+function v3Snapshot(){ try{ v3History.push(document.getElementById('sections').innerHTML); if(v3History.length>20) v3History.shift(); }catch(e){} }
+function v3Edit(){
+  v3Snapshot();
+  let mode=prompt('تحرير شنو؟ اكتبي: 1 = عنوان الموقع، 2 = نص في بطاقة، 3 = رقم / سعر، 4 = وصف تحت العنوان','2');
+  if(mode==='1'){ let tt=prompt('العنوان الجديد:', document.getElementById('siteTitle')?.textContent||''); if(tt!==null){ document.getElementById('siteTitle').textContent=tt; alert('تم - ديري حفظ نهائي'); } return; }
+  if(mode==='4'){ let ss=prompt('الوصف الجديد:', document.getElementById('siteSub')?.textContent||''); if(ss!==null){ document.getElementById('siteSub').textContent=ss; alert('تم - ديري حفظ نهائي'); } return; }
+  if(mode==='3'){ let cards=[...document.querySelectorAll('#sections .card')].map(c=>c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'بطاقة').join('\n'); let cname=prompt('اكتبي اسم البطاقة:\n'+cards); if(!cname) return; let card=[...document.querySelectorAll('#sections .card')].find(c=>(c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'')===cname); if(!card){ alert('ما لقيتش البطاقة'); return; } let rows=[...card.querySelectorAll('.row')].map((r,i)=>(i+1)+'. '+r.innerText).join('\n'); let idx=parseInt(prompt('اختاري رقم الحقل:\n'+rows))-1; let row=card.querySelectorAll('.row')[idx]; if(!row){ alert('رقم غلط'); return; } let nv=prompt('القيمة الجديدة:', row.querySelector('b')?.textContent||''); if(nv!==null){ row.querySelector('b').textContent=nv; alert('تم - ديري حفظ نهائي'); } return; }
+  let cards2=[...document.querySelectorAll('#sections .card')].map(c=>c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'بطاقة').join('\n'); let cn=prompt('اكتبي اسم البطاقة لتعديل نصها:\n'+cards2); if(!cn) return; let card2=[...document.querySelectorAll('#sections .card')].find(c=>(c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'')===cn); if(!card2){ alert('ما لقيتش البطاقة'); return; } let txt=prompt('عدلي النص:', card2.innerText); if(txt!==null){ let h=card2.querySelector('h2')?.textContent||cn; card2.innerHTML=''; let hh=document.createElement('h2'); hh.textContent=h; let dv=document.createElement('div'); dv.textContent=txt; card2.appendChild(hh); card2.appendChild(dv); alert('تم - ديري حفظ نهائي'); }
+}
+function v3BackupEmail(){
+  try{
+    var now=new Date();
+    var body='نسخة احتياطية - حسيباتي ليبيا\nالتاريخ: '+now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()+'\nموازي: '+S.parallel+'\nمركزي: '+S.central+'\nاونسة: '+S.ounce+'\nيورو: '+S.euro+'\nمصر: '+S.egypt+'\nتونس: '+S.tun+'\nفضة: '+S.silverBuy+' / '+S.silverSell+'\nجنيه: '+S.pound;
+    window.open('mailto:rwama122@gmail.com,marwashaban2026@gmail.com?subject='+encodeURIComponent('حسيباتي - ليبيا - نسخة احتياطية')+'&body='+encodeURIComponent(body),'_blank');
+      }catch(e){}
+}
+
+function v3Add(){
+  v3Snapshot();
+  let title=prompt('عنوان الصندوق الجديد:','صندوق جديد'); if(!title) return;
+  let n=prompt('كم حقل؟ اختاري: 0 = عنوان بس، أو 1 أو 2 أو 3 أو 4','2'); n=parseInt(n||'0'); if(isNaN(n)||n<0||n>4){ alert('اختاري من 0 لـ 4'); return; }
+  let d=document.createElement('div'); d.className='card'; d.setAttribute('data-section',title);
+  let h=document.createElement('h2'); h.textContent=title; d.appendChild(h);
+  for(let i=0;
+i<n;
+i++){ let label=prompt('اسم الحقل '+(i+1)+':','حقل '+(i+1));
+if(label===null) label='حقل '+(i+1);
+let val=prompt('قيمة الحقل '+(i+1)+':','-');
+if(val===null) val='-';
+let row=document.createElement('div');
+row.className='row';
+let sp=document.createElement('span');
+sp.textContent=label;
+
+let b=document.createElement('b');
+b.textContent=val;
+row.appendChild(sp);
+row.appendChild(b);
+d.appendChild(row);
+};
+
+  document.getElementById('sections').appendChild(d);
+  try{ if(typeof render==='function') render(); }catch(e){}
+  alert('تمت الإضافة - ديري حفظ نهائي');
+}
+function v3Move(){
+  v3MoveMode=!v3MoveMode;
+  if(v3MoveMode){ v3Snapshot(); alert('وضع التحريك شغال ↕️ - اضغطي مطولاً على أي بطاقة أو حقل واسحبيه. اضغطي تحريك مرة ثانية باش توقفي.'); try{ if(typeof proInitDrag==='function') proInitDrag(); }catch(e){} }
+  else alert('تم إيقاف التحريك');
+}
+function v3Delete(){
+  v3Snapshot();
+  let cards=[...document.querySelectorAll('#sections .card')].map(c=>c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'بطاقة').join('\n');
+  let cn=prompt('اكتبي اسم البطاقة اللي تبي تحذفيها:\n'+cards+'\n\nأو اكتبي: كل - لحذف الكل (مع استرجاع)'); if(!cn) return;
+  if(cn.trim()==='كل'){ if(confirm('تحذفي كل البطاقات؟ تقدري ترجعيهم بزر استرجاع الكل')){ document.getElementById('sections').innerHTML=''; alert('تم الحذف - ديري استرجاع الكل لو تبي ترجعيهم'); } return; }
+  let card=[...document.querySelectorAll('#sections .card')].find(c=>(c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'')===cn);
+  if(!card){ alert('ما لقيتش البطاقة'); return; }
+  if(confirm('تحذفي: '+cn+' ؟')){ card.remove(); alert('تم الحذف - ديري تراجع خطوة لو تبي ترجعيها'); }
+}
+function v3Undo(){ if(!v3History.length){ alert('ما فيش خطوة ترجعيها'); return; } document.getElementById('sections').innerHTML=v3History.pop(); try{ if(typeof render==='function') render(); }catch(e){} alert('تم تراجع آخر خطوة'); }
+function v3RestoreAll(){ if(!v3History.length){ alert('ما فيش شي تسترجعيه'); return; } document.getElementById('

@@ -1,78 +1,134 @@
+<!-- HASIBATI V4-FINAL-LOCKED - نظيف - بدون اخطاء - معتمد - لا ترجع للقديم -->
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حاسباتي ليبيا - أسعار الذهب والعملات</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0f1a2e;color:#fff;font-family:system-ui,Arial}header{position:sticky;top:0;z-index:200;background:#0f1a2e;padding:14px 16px 12px;text-align:center;border-bottom:1px solid #d4af37;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
-.logo{width:88px;height:88px;min-height:88px;position:relative;display:block;margin:0 auto;flex-shrink:0}
-.logo .c1{position:absolute;inset:0;border:1px solid #d4af37;border-radius:50%}
-.logo .c2{position:absolute;inset:3px;border:3px solid #d4af37;border-radius:50%}
-.logo .c3{position:absolute;inset:6px;border:1px solid #d4af37;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.logo span{font-family:'A. Diwani','JF Diwani','Amiri',serif;font-size:22px;color:#f6d365;z-index:5}
-h1{font-size:20px;margin:8px 0 2px} .sub{color:#f6d365;font-size:13px}
-.topbar{background:#111f38;padding:8px 12px;font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+*{box-sizing:border-box}body{margin:0;background:#0f1a2e;color:#fff;font-family:system-ui,Arial}
+.topbar{position:relative;z-index:100;background:#111f38;padding:10px 14px;font-size:12px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:2px solid #d4af37;text-align:center;width:100%;overflow:hidden}
+.datetime-frozen{margin-top:8px;width:100%;text-align:center}.datetime-row{display:flex;
+justify-content:center;
+align-items:center;
+gap:10px;flex-wrap:wrap;text-align:center;width:100%;
+color:#f6d365;
+font-size:14px;
+font-weight:800}.datetime-row #autoDate,.datetime-row #tripoliClock{font-size:14px;
+font-weight:800}.datetime-frozen #updateInfo{font-size:12px;
+font-weight:700;
+
+color:#fff;
+opacity:.9;
+text-align:center;
+margin-top:4px};
+
+header{position:sticky;top:0;z-index:200;background:#0f1a2e;padding:14px 16px 12px;text-align:center;border-bottom:1px solid #d4af37;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.logo{width:88px;height:88px;min-height:88px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#1a2f55,#0f1a2e 70%);display:flex;align-items:center;justify-content:center;margin:0 auto;flex-shrink:0;overflow:hidden;border:2.5px solid #d4af37;box-shadow:0 4px 16px rgba(212,175,55,.35),0 0 0 3px rgba(212,175,55,.12);padding:3px}.c1{width:100%;height:100%;border-radius:50%;border:3px solid #d4af37;display:flex;align-items:center;justify-content:center;padding:3px}.c2{width:100%;height:100%;border-radius:50%;border:3px solid #f6d365;display:flex;align-items:center;justify-content:center;padding:3px}.c3{width:100%;height:100%;border-radius:50%;border:3px solid #d4af37;display:flex;align-items:center;justify-content:center;color:#f6d365;font-size:20px;font-weight:900}
+h1{font-size:28px;line-height:1.25;margin:10px 0 2px;text-align:center;width:100%;white-space:normal;word-break:break-word;letter-spacing:.3px;font-weight:900} .sub{color:#f6d365;font-size:15px;line-height:1.7;text-align:center;width:100%;white-space:normal;word-break:break-word;padding:0 6px}
 .banner{background:linear-gradient(90deg,#f6d365,#d4af37);color:#0f1a2e;margin:12px;border-radius:10px;padding:10px;text-align:center;font-weight:700;font-size:13px}
 .wrap{max-width:900px;margin:0 auto;padding:0 12px 30px}
-.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0;position:relative}
 .card h2{color:#f6d365;font-size:16px;margin:0 0 10px}
 .big{font-size:34px;color:#f6d365;font-weight:900}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mini{background:#0f1a2e;border:1px solid #334155;border-radius:10px;padding:10px}
 .mini b{color:#f6d365;font-size:18px}.tag{background:#7f1d1d;color:#fff;font-size:10px;padding:2px 6px;border-radius:20px}
-input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f1a2e;color:#fff;margin:6px 0}
+input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f1a2e;color:#fff;margin:6px 0}
 button{width:100%;padding:11px;border:0;border-radius:9px;background:linear-gradient(90deg,#f6d365,#d4af37,#b8860b);color:#0f1a2e;font-weight:800;cursor:pointer;margin:6px 0}
 .btns{display:flex;gap:8px}.btns button{background:#0f1a2e;color:#fff;border:1px solid #334155}.btns button.on{background:linear-gradient(90deg,#f6d365,#d4af37);color:#0f1a2e}
 .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #334155;font-size:14px}
-.note{font-size:12px;color:#cbd5e1} .gold{color:#f6d365} .hide{display:none}
+.note{font-size:12px;color:#cbd5e1} .hide{display:none}
 footer{text-align:center;color:#94a3b8;font-size:12px;padding:14px}
-</style></head><body>
-<div class="topbar"><span id="autoDate">التاريخ التلقائي: -</span><span id="tripoliClock">ساعة طرابلس: -</span></div>
-<header><div class="logo"><div class="c1"></div><div class="c2"></div><div class="c3"><span>حاسبتي</span></div></div><h1>hasibati-libya</h1><div class="sub">أسعار الذهب والعملات في ليبيا - أسعار لحظية</div>
-<div style="margin-top:8px;font-size:12px" id="updateInfo">آخر تحديث: 6 ديسمبر 2026 - 6:00 مساء</div></header><div class="wrap">
-<div class="banner">الأسعار استرشادية - تحدث يوميا - تأكد من محلك قبل البيع أو الشراء</div>
+.adminRow{display:flex;gap:6px;flex-wrap:wrap;background:#0f1a2e;border:1px solid #334155;border-radius:10px;padding:8px;margin:6px 0}
+.adminRow button{width:auto;flex:1;padding:7px;font-size:12px}
+.editable{outline:2px dashed #f6d365}
+</style>
+<meta name="robots" content="index, follow">
+<meta name="description" content="حاسبتي ليبيا - أسعار الذهب والدولار والعملات في ليبيا محدثة يوميا">
+<meta property="og:type" content="website">
+<meta property="og:title" content="حاسبتي ليبيا - أسعار الذهب والدولار">
+<meta property="og:description" content="أسعار الذهب والدولار والعملات في ليبيا محدثة يوميا">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"حاسبتي ليبيا","url":"https://hasibati-libya.rwama122.workers.dev","inLanguage":"ar"}</script>
+<!-- supabase removed - الاسترجاع يخدم من لوحة الادارة بدون سكربت خارجي -->
+<style>
+.pro-dragging{opacity:.5;outline:2px dashed #f6d365}
+.pro-drop{outline:2px solid #f6d365}
+#sections .card[draggable="true"]{cursor:grab}
+#sections .card .pro-field{cursor:grab}.pro-dragging{opacity:.6;outline:2px dashed #f6d365}.pro-hint{font-size:12px;color:#f6d365}
+</style>
+</head><body>
+<!-- HASIBATI FIX v4 - drag only in admin - 2026-12-08 -->
+<script>
+/* النسخة النظيفة V4 - الاسعار محلية + نسخ احتياطية وارشيف بالايميل - بدون سيرفر خارجي */
+const BC_CONFIG = { workerApi: "" };
+async function fetchPricesFromWorker(){ return null; }
+async function savePricesToWorker(){ return {ok:false, reason:"local-only"}; }
+async function sendSupabaseReset(){ return {ok:false, reason:"local-only"}; }
+function getSupabase(){ return null; }
 
-<div class="card"><h2>الدولار الموازي - نقدي - السوق السوداء</h2><div class="big"><span id="vParallel">11.53</span> د.ل</div><div class="note">تحديث السوق الموازي - أعلى</div><div style="display:flex;align-items:flex-end;gap:4px;height:40px;margin-top:8px"><div style="height:30%;width:14px;background:#d4af37"></div><div style="height:45%;width:14px;background:#d4af37"></div><div style="height:55%;width:14px;background:#d4af37"></div><div style="height:70%;width:14px;background:#d4af37"></div><div style="height:85%;width:14px;background:#f6d365"></div><div style="height:100%;width:14px;background:#f6d365"></div></div></div>
-
-<div class="card"><h2>أسعار العملات اليوم</h2><div class="grid">
-<div class="mini">الدولار الرسمي<br><b id="vCentral">6.52</b> د.ل<br><span class="note">هذا السعر المركزي فقط، وليس سعر السوق الموازي.</span></div>
-<div class="mini">الفرق عن الرسمي<br><b id="vDiff">5.01</b> د.ل <span class="tag">مرتفع</span></div>
-<div class="mini">الفرق بين السعر الموازي والسعر الرسمي للدولار<br><b id="vDiffPct">76.84%</b> <span class="tag">مرتفع</span></div>
-<div class="mini">دولار صك مقاصة<br><b id="vCheck1">11.84</b> د.ل <span class="tag">مرتفع</span></div>
-<div class="mini">دولار صك مقاصة<br><b>11.84</b> د.ل <span class="tag">مرتفع</span><br><span class="note">موازي + 0.31</span></div>
-<div class="mini">حوالة تركيا<br><b>11.77</b> د.ل <span class="tag">مرتفع</span></div>
-<div class="mini">حوالة الإمارات<br><b>11.75</b> د.ل <span class="tag">مرتفع</span></div>
-<div class="mini">اليورو الموازي<br><b id="vEuroPar">12.68</b> د.ل</div>
-<div class="mini">اليورو الرسمي<br><b id="vEuroOff">7.17</b> د.ل</div>
+</script>
+<div class="topbar" style="display:none">
+</div>
+<!-- HEADER LOCKED - APPROVED - DO NOT EDIT - الشريط معتمد ومجمد -->
+<header data-locked="approved-header">
+<div class="logo"><div class="c1"><div class="c2"><div class="c3">حاسبتي</div></div></div></div>
+<h1 id="siteTitle">hasibati-libya</h1>
+<div class="sub" id="siteSub">أسعار الذهب والعملات في ليبيا - أسعار لحظية</div>
+<div class="datetime-frozen">
+<div class="datetime-row">
+<div id="tripoliClock">ساعة طرابلس: -</div>
+<div id="autoDate">التاريخ التلقائي: -</div>
+</div>
+<div id="updateInfo">آخر تحديث: 8 ديسمبر 2026 - 8:10 مساء</div>
+<div id="updateInfoTop" style="display:none">آخر تحديث: 8 ديسمبر 2026 - 8:10 مساء</div>
+</div>
+</header>
+<div class="wrap">
+<div class="banner" data-section="banner">الأسعار استرشادية - تحدث يوميا - تأكد من محلك قبل البيع أو الشراء</div>
+<div id="sections">
+<div class="card" data-section="dollarBox">
+<h2>الدولار - المركزي والسوق السوداء والفرق</h2>
+<div class="row">
+<span>سعر الدولار من المصرف المركزي</span>
+<b>
+<span id="vCentral">6.52</span> د.ل</b>
+</div>
+<div class="row">
+<span>سعر الدولار من السوق السوداء (الموازي)</span>
+<b>
+<span id="vParallel">11.53</span> د.ل</b>
+</div>
+<div class="row">
+<span>فرق السعر (موازي - مركزي)</span>
+<b>
+<span id="vDiff">5.08</span> د.ل</b>
+</div>
+<div class="row">
+<span>نسبة الفرق</span>
+<b>
+<span id="vDiffPct">78.15%</span>
+<span class="tag">مرتفع</span>
+</b>
+</div>
+<div class="note">المركزي = سعر المصرف. الموازي = سعر السوق السوداء. الفرق = الموازي - المركزي.</div>
+</div>
+<div class="card" data-section="currencies">
+<h2>أسعار العملات اليوم</h2>
+<div class="grid">
+<div class="mini">دولار صك مقاصة<br>
+<b>11.89</b> د.ل <span class="tag">مرتفع</span>
+</div>
+<div class="mini">حوالة تركيا<br>
+<b>11.77</b> د.ل <span class="tag">مرتفع</span>
+</div>
+<div class="mini">حوالة الإمارات<br>
+<b>11.75</b> د.ل <span class="tag">مرتفع</span>
+</div>
+<div class="mini">اليورو الموازي<br>
+<b id="vEuroPar">12.74</b> د.ل</div>
+<div class="mini">اليورو الرسمي<br>
+<b id="vEuroOff">7.15</b> د.ل</div>
 <div class="mini">1 يورو = <b id="vEuroRate">1.10</b> دولار - سعر التحويل العالمي</div>
-</div></div>
-
-<div class="card"><h2>الدينار المصري</h2><div class="row"><span>1 د.ل =</span><b><span id="vEgypt">4.60</span> ج.م</b></div><div class="row"><span>1000 ج.م =</span><b><span id="vEgyptRev">217</span> د.ل</b></div><div class="row"><span>دولار في مصر =</span><b id="vEgyptDollar">53.04</b></div></div>
-<div class="card"><h2>الدينار التونسي</h2><div class="row"><span>1 د.ت =</span><b><span id="vTun">3.20</span> د.ل موازي / 2.10 رسمي</b></div><div class="row"><span>100 د.ل =</span><b><span id="vTun100">31.25</span> د.ت</b></div><div class="row"><span>100 د.ت =</span><b>320 د.ل</b></div></div>
-
-<div class="card"><h2>الجنيه الإسترليني</h2><div class="row"><span>سعر شراء بالدينار</span><b id="vPoundLyd">15.45 د.ل</b></div><div class="row"><span>سعر شراءه بالدولار</span><b id="vPoundUsd">1.34 $</b></div><div class="row"><span>الجنيه الرسمي</span><b id="vPoundOff">8.74 د.ل</b></div></div>
-
-<div class="card"><h2>أونصة الذهب</h2><div class="row"><span>سعر الأونصة</span><b><span id="vOunce">3795</span> $</b></div><div class="row"><span>سعر الأونصة بالدينار الموازي</span><b id="vOunceLyd">43756 د.ل</b></div></div>
-
-<div class="card"><h2>الفضة</h2><div class="row"><span>أونصة الفضة - شراء</span><b>620 د.ل</b></div><div class="row"><span>أونصة الفضة - بيع</span><b>660 د.ل</b></div><div class="row"><span>غرام واحد - شراء</span><b id="vSilverGramBuy">19.93 د.ل</b></div><div class="row"><span>غرام واحد - بيع</span><b id="vSilverGramSell">21.22 د.ل</b></div></div>
-
-<div class="card"><h2>سعر الذهب الجديد - سعر البيع قبل المصنعية + سعر البيع النهائي</h2>
-<div id="goldNew"></div><div class="note">كسر للجرام = أونصة / 31.1035 × موازي. باقي العيارات = 24 × العيار/24. البيع = كسر + مصنعية.</div></div>
-
-<div class="card"><h2>الذهب المستعمل</h2><div class="note">مستعمل = جديد × 0.96 بدون مصنعية</div><div id="goldUsed"></div></div>
-
-<div class="card"><h2>حاسبة الذهب</h2><label>الوزن بالجرام</label><input id="goldW" type="number" value="5" oninput="calcGold2()">
-<div>العيار</div><div class="btns"><button type="button" data-karat="24">عيار 24</button><button type="button" data-karat="21" class="on">عيار 21</button><button type="button" data-karat="18">عيار 18</button></div>
-<div>النوع</div><div class="btns"><button type="button" data-gtype="new" class="on">جديد</button><button type="button" data-gtype="buy">مستعمل شراء</button><button type="button" data-gtype="sell">مستعمل بيع</button></div>
-<div class="row"><span>سعر الجرام</span><b id="calcGram">-</b></div><div class="row"><span id="calcTotalLabel">الإجمالي (5 جرام)</span><b id="calcTotal">-</b></div><div class="row"><span>10 جرام</span><b id="calc10">-</b></div></div>
-
-<div class="card"><h2>حاسبة عكسية: المبلغ -&gt; جرامات</h2><label>المبلغ بالدينار الليبي</label><input id="revAmt" type="number" value="1000" oninput="calcRev2()">
-<div>العيار</div><div class="btns"><button type="button" data-rkarat="24">عيار 24</button><button type="button" data-rkarat="21" class="on">عيار 21</button><button type="button" data-rkarat="18">عيار 18</button></div>
-<div class="row"><span>ستحصل على</span><b id="revOut">-</b></div><div id="revRows"></div></div>
-
-<div class="card"><h2>حاسبة الفضة بالغرام شراء وبيع</h2><label>الوزن بالجرام</label><input id="silverW" type="number" value="10" oninput="calcSilver2()"><div class="row"><span>شراء</span><b id="silverBuyOut">-</b></div><div class="row"><span>بيع</span><b id="silverSellOut">-</b></div></div>
-
-<div class="card"><h2>كيف يُحسب السعر؟</h2><div>1) 24 جرام = أونصة / 31.1035 × موازي</div><div>2) باقي العيارات = 24 × العيار/24</div><div>3) المستعمل = جديد × 0.96 + مصنعية للجديد</div></div>
-
-<div class="card"><h2>دخول الإدارة</h2><div id="loginBox">
-<label>البريد الإلكتروني</label><input id="loginEmail" type="email" placeholder="example@gmail.com">
-<div id="firstSetup"><label>بريد الاسترجاع - يُسجل مرة واحدة فقط</label><input id="recoveryEmail" type="email"><label>كلمة السر - إدخال</label><input id="pass1" type="password"><label>تأكيد كلمة السر - تأكيد الإدخال</label><input id="pass2" type="password"><button onclick="firstSave()">حفظ وتسجيل</button></div>
-<div id="normalLogin" class="hide"><label>رمز الدخول</label><input id="loginPass" type="password"><button onclick="doLogin()">دخول</button><div style="text-align:center"><a href="#" onclick="forgot();return false" style="color:#f6d365">هل نسيت رمز الدخول؟</a></div></div>
+</div>
+</div>

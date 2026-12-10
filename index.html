@@ -805,3 +805,78 @@ let key=await crypto.subtle.importKey('raw',keyBytes,'AES-GCM',false,['encrypt']
 let iv=crypto.getRandomValues(new Uint8Array(12));
 let enc=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(data)));
 let b64=function(buf){let s='';                       
+new Uint8Array(buf).forEach(function(b){s+=String.fromCharCode(b)});
+
+return btoa(s)};
+let out={ver:'aes-gcm-1',salt:salt,iv:b64(iv),data:b64(enc)};
+let blob=new Blob([JSON.stringify(out)],{type:'application/json'});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='hasibati-backup-'+new Date().toISOString().slice(0,10)+'.json';
+a.click();
+
+alert('تم تصدير نسخة مشفرة - احفظيها في مكان آمن، وما حد يقدر يفتحها بدون كلمة مرور النسخة')}catch(e){alert('فشل التصدير: '+e.message)}};
+
+async function importBackup(){try{let f=document.getElementById('importFile').files[0];
+let pass=document.getElementById('importPass').value;
+if(!f||!pass){alert('اختاري ملف النسخة واكتبي كلمة مرورها');
+return}let txt=await f.text();
+let obj=JSON.parse(txt);
+if(obj.ver!=='aes-gcm-1'){alert('ملف النسخة غير صالح');
+
+return}let keyRaw=await pbkdf2Hash(pass,obj.salt);
+let keyBytes=new Uint8Array(keyRaw.match(/.{1,2}/g).map(function(h){return parseInt(h,16)}));
+let key=await crypto.subtle.importKey('raw',keyBytes,'AES-GCM',false,['decrypt']);
+let b64d=function(s){let bin=atob(s);
+let a=new Uint8Array(bin.length);
+for(let i=0;
+
+i<bin.length;
+i++)a[i]=bin.charCodeAt(i);
+return a};
+let dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(obj.iv)},key,b64d(obj.data));
+let data=JSON.parse(new TextDecoder().decode(dec));
+if(data.prices){S=data.prices;
+localStorage.setItem('hasibatiPrices',JSON.stringify(S))}if(data.title)document.getElementById('siteTitle').textContent=data.title;
+
+if(data.sub)document.getElementById('siteSub').textContent=data.sub;
+if(data.sections)document.getElementById('sections').innerHTML=data.sections;
+if(data.update){document.getElementById('updateInfo').textContent=data.update;
+document.getElementById('updateInfoTop').textContent=data.update}saveSections();
+
+render();
+alert('تم استيراد النسخة المشفرة بنجاح')}catch(e){alert('فشل الاستيراد - كلمة مرور النسخة غلط أو الملف تالف')}};
+
+function showAudit(){try{let logs=JSON.parse(localStorage.getItem('auditLog')||'[]');
+let el=document.getElementById('auditBox');
+el.classList.remove('hide');
+if(!logs.length){el.textContent='ما فيش محاولات مسجلة';
+return}el.innerHTML=logs.slice(-10).map(function(l){return escHtml(l.t.slice(0,19).replace('T',' ')+' - '+l.ev+' - '+(l.ok?'✅':'❌'))}).join('<br>')}catch(e){}};
+
+function logout(){sessionStorage.removeItem('hasibatiSession');if(idleTimer)clearTimeout(idleTimer);document.getElementById('adminBox').classList.add('hide');document.getElementById('loginBox').classList.remove('hide');showNormal()}
+if(savedEmail){document.getElementById('loginEmail').value=savedEmail;showNormal()}if(checkSession()){document.getElementById('loginBox').classList.add('hide');document.getElementById('adminBox').classList.remove('hide');resetIdle()}
+try{let sp=localStorage.getItem('hasibatiPrices');
+if(sp){let o=JSON.parse(sp);
+for(let k in o){if(S[k]!==undefined&&!isNaN(parseFloat(o[k])))S[k]=parseFloat(o[k])}let m={parallel:'aParallel',central:'aCentral',ounce:'aOunce',euro:'aEuro',egypt:'aEgypt',tun:'aTun',silverBuy:'aSilverBuy',silverSell:'aSilverSell',pound:'aPound'};
+
+for(let k in m){let el=document.getElementById(m[k]);
+if(el)el.value=S[k]}let up=localStorage.getItem('hasibatiUpdate');
+if(up){document.getElementById('updateInfo').textContent=up;
+document.getElementById('updateInfoTop').textContent=up}}let ht=localStorage.getItem('hasibatiTitle');
+if(ht)document.getElementById('siteTitle').textContent=ht;
+
+let hs=localStorage.getItem('hasibatiSub');
+if(hs)document.getElementById('siteSub').textContent=hs;
+;
+
+function sanitizeLayoutHtml(h){try{if(!h||typeof h!=='string')return '';
+if(h.indexOf('pro-ghost')!==-1||h.indexOf('data-pro-placeholder')!==-1||h.indexOf('pro-dragging')!==-1||h.indexOf('visibility:hidden')!==-1||h.indexOf('visibility: hidden')!==-1){var d=document.createElement('div');
+d.innerHTML=h;
+
+d.querySelectorAll('.pro-ghost-orphan,[data-pro-placeholder="1"],.pro-dragging').forEach(function(n){n.remove();
+});
+d.querySelectorAll('[style*="visibility"]').forEach(function(n){n.style.visibility='';
+});
+d.querySelectorAll('[id]').forEach(function(n,i,arr){});
+h=d.innerHTML;
+}return h;

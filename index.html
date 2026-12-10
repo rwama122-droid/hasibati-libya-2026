@@ -41,4 +41,28 @@ h1{font-size:18px;margin:0;color:#f6d365}
 <div style="background:#0a1628;padding:10px;border-radius:10px"><div>أونصة</div><b style="color:#f6d365;font-size:18px">3775</b></div>
 <div style="background:#0a1628;padding:10px;border-radius:10px"><div>يورو / دولار</div><b style="color:#f6d365;font-size:18px">1.09</b></div>
 </div>
+</div><div style="background:#12233f;border:1px solid #f6d365;border-radius:14px;padding:12px;margin-bottom:12px">
+<h2 style="margin:0 0 10px;color:#f6d365;font-size:16px">🧮 حاسبة الذهب</h2>
+<label>الوزن بالجرام</label>
+<input id="w" type="number" value="10" style="width:100%;padding:10px;border-radius:8px;margin:6px 0">
+<label>العيار</label>
+<select id="k" style="width:100%;padding:10px;border-radius:8px;margin:6px 0">
+<option value="687">21 - 687 د.ل</option>
+<option value="785">24 - 785 د.ل</option>
+<option value="589">18 - 589 د.ل</option>
+</select>
+<button onclick="calc()" style="width:100%;padding:12px;background:#f6d365;border:0;border-radius:8px;font-weight:bold">احسب</button>
+<div id="res" style="text-align:center;font-size:20px;color:#f6d365;margin-top:10px"></div>
 </div>
+<div style="background:#12233f;border:1px solid #f6d365;border-radius:14px;padding:12px;margin-bottom:12px;text-align:center">
+<h2 style="margin:0 0 10px;color:#f6d365;font-size:16px">📊 أسعار الإغلاق - الخميس</h2>
+<div>دولار موازي فتح 11.53 | إغلاق 11.56</div>
+<div>دولار صك 11.92 | يورو موازي 12.56 | باوند 14.75</div>
+<div style="color:#ccc;font-size:12px;margin-top:8px">المصدر: سوق المشير - طرابلس</div>
+</div>
+</div>
+<script>
+function calc(){var w=document.getElementById('w').value;var k=document.getElementById('k').value;document.getElementById('res').innerHTML=(w*k).toFixed(2)+' د.ل';}
+</script>
+</body>
+</html>

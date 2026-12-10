@@ -1301,3 +1301,112 @@ function v3Delete(){
 }
 function v3Undo(){ if(!v3History.length){ alert('ما فيش خطوة ترجعيها'); return; } document.getElementById('sections').innerHTML=v3History.pop(); try{ if(typeof render==='function') render(); }catch(e){} alert('تم تراجع آخر خطوة'); }
 function v3RestoreAll(){ if(!v3History.length){ alert('ما فيش شي تسترجعيه'); return; } document.getElementById('
+function v3RestoreAll(){ if(!v3History.length){ alert('ما فيش شي تسترجعيه'); return; } document.getElementById('sections').innerHTML=v3History[0]; v3History=[]; try{ if(typeof render==='function') render(); }catch(e){} alert('تم استرجاع الكل'); }
+function v3RestoreOriginal(){ if(!v3OriginalHTML){ alert('ما فيش نسخة أصلية محفوظة في هالجلسة');
+return;
+} if(confirm('ترجعي للنسخة الأصلية؟')){ document.getElementById('sections').innerHTML=v3OriginalHTML;
+try{ if(typeof render==='function') render();
+}catch(e){} alert('تم استرجاع النسخة الأصلية');
+
+} };
+
+function v3Archive(){
+  try{
+    let now=new Date();
+    let dateStr=now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear();
+    let timeStr=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+    let txt='تقرير حسيباتي - ليبيا (مقفل)\nالتاريخ: '+dateStr+'\nالوقت: '+timeStr+'\n--- الاسعار ---\n';
+    try{ txt+='موازي: '+(typeof S!=='undefined'?S.parallel:'')+'\nمركزي: '+(typeof S!=='undefined'?S.central:'')+'\nاونسة: '+(typeof S!=='undefined'?S.ounce:'')+'\nيورو: '+(typeof S!=='undefined'?S.euro:'')+'\nمصر: '+(typeof S!=='undefined'?S.egypt:'')+'\nتونس: '+(typeof S!=='undefined'?S.tun:'')+'\nفضة شراء: '+(typeof S!=='undefined'?S.silverBuy:'')+'\nفضة بيع: '+(typeof S!=='undefined'?S.silverSell:'')+'\nجنيه: '+(typeof S!=='undefined'?S.pound:'')+'\n';
+
+}catch(e){};
+
+    txt+='---\nهالتقرير مقفل وما يتعدلش - نسخة واحدة لكل تعديل نهائي.';
+    let reports=JSON.parse(localStorage.getItem('hasibatiReports')||'[]');
+    reports.push({t:now.toISOString(), txt:txt, html:document.getElementById('sections').innerHTML});
+    localStorage.setItem('hasibatiReports', JSON.stringify(reports));
+    try{
+      let blob=new Blob([txt], {type:'text/plain;charset=utf-8'});
+      let a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='archive-'+now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate()+'-'+now.getHours()+'-'+String(now.getMinutes()).padStart(2,'0')+'.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+          }catch(e){}
+    try{
+      let subject=encodeURIComponent('حسيباتي - ليبيا - تقرير ارشيف - '+dateStr+' '+timeStr);
+      let to='rwama122@gmail.com,marwashaban2026@gmail.com';
+      window.open('mailto:'+to+'?subject='+subject+'&body='+encodeURIComponent(txt),'_blank');
+    }catch(e){}
+    alert('تم انشاء تقرير الارشيف\n'+txt+'\n\nتم الحفظ في الموقع + نزل ملف التقرير + انفتح ايميل للايميلين - ديري ارسال');
+  }catch(e){ alert('ما تمش الارشيف: '+e.message); }
+}
+function v3FinalSave(){
+  v3Snapshot();
+  try{ if(typeof saveSections==='function') saveSections(); }catch(e){}
+  try{ if(typeof proSaveLayout==='function'){ /* لا نناديها هنا باش ما يطلبش توكن */ } }catch(e){}
+  try{ localStorage.setItem('hasibatiSections', document.getElementById('sections').innerHTML); }catch(e){}
+  v3Archive();
+  alert('تم الحفظ النهائي ✅ - تم إنشاء تقرير أرشيف واحد لهالتعديل.');
+}
+if(location.hash.includes('admin')) v3showAdmin();
+</script>
+<!-- FIX_CALCS_V5 - الحاسبات الثلاثة تشتغل بالكتابة + عند الفتح -->
+<script>
+(function(){
+  function wire(id, fn){
+    var el=document.getElementById(id);
+    if(!el) return;
+    el.addEventListener('input', fn);
+    el.addEventListener('change', fn);
+  }
+  // Delegated - survives #sections.innerHTML restore (direct wire died on restore)
+  document.addEventListener('input', function(e){
+    try{ if(!e.target||!e.target.id) return;
+      if(e.target.id==='goldW') calcGold();
+      else if(e.target.id==='revAmt') calcRev();
+      else if(e.target.id==='silverW') calcSilver();
+    }catch(err){}
+  });
+  document.addEventListener('change', function(e){
+    try{ if(!e.target||!e.target.id) return;
+      if(e.target.id==='goldW') calcGold();
+      else if(e.target.id==='revAmt') calcRev();
+      else if(e.target.id==='silverW') calcSilver();
+    }catch(err){}
+  });
+  function initCalcs(){
+    try{ if(typeof render==='function') render(); }catch(e){}
+    try{calcGold()}catch(e){}
+    try{calcRev()}catch(e){}
+    try{calcSilver()}catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', initCalcs);
+  else initCalcs();
+  // لو الحاسبة طلعت - أو فاضية، حدثها بعد ثانية
+  setTimeout(initCalcs, 500);
+  setTimeout(initCalcs, 1500);
+})();
+</script>
+
+<!-- V3 BAR - شريط الادارة - مخفي - يبان بعد دخول الادارة فقط -->
+<div id="v3bar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#111;color:#fff;padding:10px;gap:6px;flex-wrap:wrap;justify-content:center;border-top:2px solid #f6d365">
+<button onclick="v3Edit()" style="width:auto;padding:8px 14px">تعديل</button>
+<button onclick="v3Add()" style="width:auto;padding:8px 14px">إضافة</button>
+<button onclick="v3Move()" style="width:auto;padding:8px 14px">تحريك</button>
+<button onclick="v3Delete()" style="width:auto;padding:8px 14px">حذف</button>
+<button onclick="v3Archive()" style="width:auto;padding:8px 14px">أرشيف</button>
+<button onclick="v3FinalSave()" style="width:auto;padding:8px 14px;background:#f6d365">حفظ نهائي</button>
+<button onclick="v3Undo()" style="width:auto;padding:8px 14px">تراجع</button>
+</div>
+<!-- LOGO PLACE - استني الشعار منك - توا H مؤقت -->
+
+<!-- CALC-FINAL-FIX - مستقل - يقرا الأسعار ويحسب لوحده - ما يمس الشريط ولا الأسعار ولا الإدارة -->
+<script id="CALC-FINAL-FIX">
+
+(function(){
+  function toNum(v){if(v==null)return 0;var s=String(v).trim();var m={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','،':'.',',':''};s=s.replace(/[٠-٩۰-۹،,]/g,function(c){return m[c]!==undefined?m[c]:c;});s=s.replace(/[^0-9.\-]/g,'');var n=parseFloat(s);return isNaN(n)?0:n;}
+  function txt(id){var e=document.getElementById(id);return e?e.textContent||'':'';}
+  function set(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
+  function fmt(n){try{return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}catch(e){return String(n);}}
+  function prices(){var d={parallel:11.53,central:6.52,ounce:3795,silverBuy:660,silverSell:620};try{var sp=JSON.parse(localStorage.getItem('hasibatiPrices')||'null');if(sp){if(sp.parallel)d.parallel=toNum(sp.parallel);if(sp.ounce)d.ounce=toNum(sp.ounce);if(sp.silverBuy)d.silverBuy=toNum(sp.silverBuy);if(sp.silverSell)d.silverSell=toNum(sp.silverSell);}}catch(e){}var pv=toNum(txt('vParallel'));if(pv>0)d.parallel=pv;var ov=toNum(txt('vOunce'));if(ov>0)d.ounce=ov;return d;}
+  function onVal(attr,def){var b=document.querySelector('button['+attr+'].on');if(b)return b.getAttribute(attr);return def;}
+  function run(){try{var P=prices();var work={24:45,21:65,18:85};var gram=function(k){return P.ounce/31.1035*P.parallel*k/24;};var sale=function(k){return gram(k)+(work[k]||65);};var priceFor=function(k,ty){if(ty==='new')return sale(k);if(ty==='buy')return gram(k)*0.96;return gram(k)*0.96-6;};var w=toNum(document.getElementById('gold

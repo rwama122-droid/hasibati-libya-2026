@@ -141,6 +141,16 @@ function applyPaste(){try{var t=document.getElementById('pasteBox').value;var m=
 <div style="font-size:16px;color:#666">ليبيا - 2027</div>
 <p class="small">الشعار الحالي - لما تختاري شعار جديد من الإدارة، ياخد مكان هذا، والقديم يقعد محفوظ.</p>
 </div>
+<div class="card"><h2>🗄️ الأرشيف</h2>
+<p class="small">تقرير ثابت - فيه الأسعار وتاريخ ووقت التعديل - ينحفظ بعد كل حفظ نهائي.</p>
+<div id="archiveList"><div class="row"><span>لا يوجد أرشيف بعد</span><b>-</b></div></div>
+<button type="button" onclick="makeArchive()" style="width:100%">📦 إنشاء تقرير أرشيف</button>
+</div>
+<script>
+function makeArchive(){try{var d=new Date();var item='<div class="row"><span>'+d.toLocaleString('ar-LY')+'</span><b>دولار: '+txt('vParallel')+' - ذهب 21: '+txt('goldNew21')+'</b></div>';var el=document.getElementById('archiveList');el.innerHTML=item+el.innerHTML;localStorage.setItem('hasibatiArchive',el.innerHTML);alert('تم إنشاء الأرشيف ✅');}catch(e){}}
+try{var a=localStorage.getItem('hasibatiArchive');if(a)document.getElementById('archiveList').innerHTML=a;}catch(e){}
+try{var sp=JSON.parse(localStorage.getItem('hasibatiPrices')||'null');if(sp){if(sp.parallel)setTxt('vParallel',sp.parallel+' د.ل');if(sp.central)setTxt('vCentral',sp.central+' د.ل');if(sp.ounce)setTxt('vOunce',sp.ounce+' $');runAll();}}catch(e){}
+</script>
 <!-- ADDITIONS-HERE -->
 </div>
 </div>

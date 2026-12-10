@@ -74,7 +74,18 @@ function getPrices(){var d={parallel:11.53,central:6.52,ounce:3795,silverBuy:660
 <script>
 function calcGold(){try{var P=getPrices();var work={24:45,21:65,18:85};var gram=function(k){return P.ounce/31.1035*P.parallel*k/24;};var sale=function(k){return gram(k)+(work[k]||65);};var priceFor=function(k,ty){if(ty==='new')return sale(k);if(ty==='buy')return gram(k)*0.96;return gram(k)*0.96-6;};var w=toNum(document.getElementById('goldW').value||'5');var kb=document.querySelector('button[data-karat].on');var k=kb?toNum(kb.getAttribute('data-karat')):21;var gb=document.querySelector('button[data-gtype].on');var ty=gb?gb.getAttribute('data-gtype'):'new';var gp=priceFor(k,ty);setTxt('calcGram',fmt(gp)+' د.ل');setTxt('calcTotalLabel','الإجمالي ('+w+' جرام)');setTxt('calcTotal',fmt(gp*w)+' د.ل');setTxt('calc10',fmt(gp*10)+' د.ل');setTxt('goldNew24',fmt(sale(24))+' د.ل');setTxt('goldNew21',fmt(sale(21))+' د.ل');setTxt('goldNew18',fmt(sale(18))+' د.ل');setTxt('goldUsed21',fmt(gram(21)*0.96-6)+' د.ل');}catch(e){}}
 </script>
-<!-- PART-7-HERE -->
+<script>
+function calcRev(){try{var P=getPrices();var work={24:45,21:65,18:85};var kb=document.querySelector('button[data-rkarat].on');var rk=kb?toNum(kb.getAttribute('data-rkarat')):21;var rp=(P.ounce/31.1035*P.parallel*rk/24)+(work[rk]||65);var a=toNum(document.getElementById('revAmt').value||'1000');setTxt('revOut','(عيار '+rk+' جديد) '+(a/rp).toFixed(3)+' جرام');var rr=document.getElementById('revRows');if(rr)rr.innerHTML=[5,10,20].map(function(x){return '<div class="row"><span>'+x+' جرام</span><b>'+fmt(rp*x)+' د.ل</b></div>';}).join('');}catch(e){}}
+function calcSilver(){try{var P=getPrices();var sw=toNum(document.getElementById('silverW').value||'10');setTxt('silverBuyOut',fmt(sw*P.silverBuy/31.1035)+' د.ل');setTxt('silverSellOut',fmt(sw*P.silverSell/31.1035)+' د.ل');}catch(e){}}
+function runAll(){calcGold();calcRev();calcSilver();}
+</script>
+<script>
+document.addEventListener('input',function(e){if(e.target&&['goldW','revAmt','silverW'].indexOf(e.target.id)>=0)runAll();});
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button[data-karat],button[data-gtype],button[data-rkarat]'):null;if(!b)return;var g=b.closest('div');if(g)g.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');setTimeout(runAll,30);});
+function tick(){try{var d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('ar-LY');}catch(e){}}
+setInterval(tick,1000);tick();runAll();setTimeout(runAll,500);
+</script>
+<!-- ADDITIONS-HERE -->
 </div>
 </div>
 </body>

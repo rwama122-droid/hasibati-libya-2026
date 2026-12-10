@@ -19,7 +19,59 @@ body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:linear-g
 <div class="topbar"><div>🪙</div><div><h1 id="siteTitle">حاسبتي - ليبيا</h1><p>أسعار الذهب والعملات - سوق المشير طرابلس</p></div><div class="time"><div id="updateInfoTop">آخر تحديث: -</div><div id="clock">--:--:--</div></div></div>
 <div class="wrap">
 <div id="sections">
-<!-- PART-2-HERE -->
+<div class="card"><h2>💰 أسعار العملات</h2>
+<div class="row"><span>الدولار الموازي - فتح</span><b id="vParallelOpen">11.30 د.ل</b></div>
+<div class="row"><span>الدولار الموازي - الآن</span><b id="vParallel">11.53 د.ل</b></div>
+<div class="row"><span>الدولار الموازي - إقفال</span><b id="vParallelClose">11.53 د.ل</b></div>
+<div class="row"><span>الدولار الرسمي - المركزي</span><b id="vCentral">6.52 د.ل</b></div>
+<div class="row"><span>اليورو / دولار</span><b id="vEuroDollar">1.17</b></div>
+<div class="row"><span>اليورو موازي</span><b id="vEuro">12.90 د.ل</b></div>
+<div class="row"><span>الجنيه المصري</span><b id="vEgypt">0.24 د.ل</b></div>
+<div class="row"><span>الدينار التونسي</span><b id="vTunisia">3.70 د.ل</b></div>
+</div>
+<div class="card"><h2>🟡 أسعار الذهب</h2>
+<div class="row"><span>أونصة الذهب - دولار</span><b id="vOunce">3795 $</b></div>
+<div class="row"><span>ذهب عيار 24 - جديد</span><b id="goldNew24">- د.ل</b></div>
+<div class="row"><span>ذهب عيار 21 - جديد</span><b id="goldNew21">- د.ل</b></div>
+<div class="row"><span>ذهب عيار 18 - جديد</span><b id="goldNew18">- د.ل</b></div>
+<div class="row"><span>ذهب عيار 21 - مستعمل شراء</span><b id="goldUsed21">- د.ل</b></div>
+</div>
+<div class="card"><h2>⚪ أسعار الفضة</h2>
+<div class="row"><span>الفضة - شراء</span><b id="silverBuy">660 د.ل</b></div>
+<div class="row"><span>الفضة - بيع</span><b id="silverSell">620 د.ل</b></div>
+</div>
+<div class="card"><h2>🧮 حاسبة الذهب</h2>
+<label>الوزن بالجرام</label><input id="goldW" type="number" value="5" inputmode="decimal">
+<div style="display:flex;gap:8px;margin:10px 0"><button type="button" data-karat="24">عيار 24</button><button type="button" data-karat="21" class="on">عيار 21</button><button type="button" data-karat="18">عيار 18</button></div>
+<div style="display:flex;gap:8px;margin:10px 0"><button type="button" data-gtype="new" class="on">جديد</button><button type="button" data-gtype="buy">شراء مستعمل</button><button type="button" data-gtype="sell">بيع مستعمل</button></div>
+<div class="row"><span>سعر الجرام</span><b id="calcGram">- د.ل</b></div>
+<div class="row"><span id="calcTotalLabel">الإجمالي</span><b id="calcTotal">- د.ل</b></div>
+<div class="row"><span>10 جرام</span><b id="calc10">- د.ل</b></div>
+</div>
+<div class="card"><h2>💱 عكس الحاسبة - من المبلغ للجرام</h2>
+<label>المبلغ بالدينار</label><input id="revAmt" type="number" value="1000" inputmode="decimal">
+<div style="display:flex;gap:8px;margin:10px 0"><button type="button" data-rkarat="24">عيار 24</button><button type="button" data-rkarat="21" class="on">عيار 21</button><button type="button" data-rkarat="18">عيار 18</button></div>
+<div class="row"><span>النتيجة</span><b id="revOut">- جرام</b></div>
+<div id="revRows"></div>
+</div>
+<div class="card"><h2>⚪ حاسبة الفضة</h2>
+<label>الوزن بالجرام</label><input id="silverW" type="number" value="10" inputmode="decimal">
+<div class="row"><span>شراء</span><b id="silverBuyOut">- د.ل</b></div>
+<div class="row"><span>بيع</span><b id="silverSellOut">- د.ل</b></div>
+</div>
+<div class="card"><h2>📋 تحديث اليوم</h2>
+<p class="small">الأسعار من سوق المشير - طرابلس. الأسعار المتغيرة تعدل يدويا من الإدارة.</p>
+<div id="dailyList">آخر تحديث: اليوم</div>
+</div>
+<!-- PART-5-HERE -->
+<script>
+function toNum(v){if(v==null)return 0;var s=String(v).trim();s=s.replace(/[^0-9.\-]/g,'');var n=parseFloat(s);return isNaN(n)?0:n;}
+function txt(id){var e=document.getElementById(id);return e?e.textContent||'':'';}
+function setTxt(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
+function fmt(n){return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function getPrices(){var d={parallel:11.53,central:6.52,ounce:3795,silverBuy:660,silverSell:620};var pv=toNum(txt('vParallel'));if(pv>0)d.parallel=pv;var ov=toNum(txt('vOunce'));if(ov>0)d.ounce=ov;return d;}
+</script>
+<!-- PART-6-HERE -->
 </div>
 </div>
 </body>

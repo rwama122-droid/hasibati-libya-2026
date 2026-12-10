@@ -954,3 +954,78 @@ var card=cards[ci];
 var f=proGetFields(card)[fi];
 if(!f)return;
 var label=document.getElementById('proFieldLabel').value.trim(); 
+var val=document.getElementById('proFieldValue').value.trim();
+if(!label){document.getElementById('proMsg').textContent='اكتبي اسم الخانة';
+return;
+}var sp=f.querySelector('span'),b=f.querySelector('b');
+if(sp&&b){sp.textContent=label;
+b.textContent=val;
+}else if(sp){sp.textContent=label+' : '+val;
+}else{f.textContent=label+(val?' : '+val:'');
+
+}proAfterChange('تم حفظ تعديل الخانة');
+};
+
+function proDeleteField(){var cards=proGetCards();
+var ci=parseInt(document.getElementById('proCard').value||'0',10);
+var fi=parseInt(document.getElementById('proField').value||'0',10);
+var card=cards[ci];
+var f=proGetFields(card)[fi];
+if(!f)return;
+if(!confirm('تحذفي الخانة: '+(f.textContent||'').trim().slice(0,60)+' ؟'))return;
+
+f.remove();
+proAfterChange('تم حذف الخانة');
+};
+
+function proMoveField(dir){var cards=proGetCards();
+var ci=parseInt(document.getElementById('proCard').value||'0',10);
+var fi=parseInt(document.getElementById('proField').value||'0',10);
+var card=cards[ci];
+var fields=proGetFields(card);
+var f=fields[fi];
+if(!f)return;
+var ni=fi+dir;
+if(ni<0||ni>=fields.length)return;
+
+if(dir===-1)card.insertBefore(f,fields[ni]);
+else card.insertBefore(fields[ni],f);
+proAfterChange('تم تحريك الخانة');
+document.getElementById('proField').value=String(ni);
+};
+
+function proMoveFieldToCard(){var cards=proGetCards();
+var ci=parseInt(document.getElementById('proCard').value||'0',10);
+var ti=parseInt(document.getElementById('proTargetCard').value||'0',10);
+var fi=parseInt(document.getElementById('proField').value||'0',10);
+if(ci===ti){document.getElementById('proMsg').textContent='اختاري بطاقة ثانية مختلفة';
+
+return;
+}var f=proGetFields(cards[ci])[fi];
+if(!f)return;
+cards[ti].appendChild(f);
+proAfterChange('تم نقل الخانة للبطاقة الثانية');
+};
+
+function proAddField(){var cards=proGetCards();
+var ci=parseInt(document.getElementById('proCard').value||'0',10);
+var label=document.getElementById('proNewLabel').value.trim();
+var val=document.getElementById('proNewValue').value.trim();
+if(!label){document.getElementById('proMsg').textContent='اكتبي اسم الخانة الجديدة';
+
+return;
+}var card=cards[ci];
+if(!card)return;
+var row=document.createElement('div');
+row.className='row pro-field';
+row.setAttribute('draggable','true');
+var sp=document.createElement('span');
+sp.textContent=label;
+var b=document.createElement('b');
+b.textContent=val;
+row.appendChild(sp);
+row.appendChild(b);
+
+card.appendChild(row);
+document.getElementById('proNewLabel').value='';
+document.getElementById('proNewValue').value='';

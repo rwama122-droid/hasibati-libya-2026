@@ -583,3 +583,70 @@ let ok=false;
 
 let ver=localStorage.getItem('adminPassVer')||'';
 let salt=localStorage.getItem('adminSalt')||'';
+if(e===savedEmail&&ver==='pbkdf2'&&salt){ok=(await pbkdf2Hash(p,salt)===savedHash)}else if(e===savedEmail){ok=(passHash(e,p)===savedHash||hash(e+p)===savedHash);
+if(ok){let ns=randHex(16);
+let nph=await pbkdf2Hash(p,ns);
+
+localStorage.setItem('adminSalt',ns);
+localStorage.setItem('adminHash',nph);
+localStorage.setItem('adminPassVer','pbkdf2');
+savedHash=nph}}if(ok){resetFails();
+auditLog('login',true);
+createSession();
+document.getElementById('loginBox').classList.add('hide');
+document.getElementById('adminBox').classList.remove('hide');
+
+let left='-';
+try{left=JSON.parse(localStorage.getItem('adminRecoveryHashes')||'[]').length}catch(e2){}document.getElementById('recCodesLeft').textContent=left}else{let res=registerFail();
+auditLog('login_fail',false);
+if(res==='locked'){document.getElementById('loginMsg').textContent='3 محاولات غلط - الحساب تقفل 15 دقيقة'}else{document.getElementById('loginMsg').textContent='البريد أو كلمة المرور غير صحيحة - محاولة '+(loginFails)+' من 3';
+
+document.getElementById('recoveryBox').classList.remove('hide')}}})()};
+
+function forgot(){document.getElementById('recoveryBox').classList.remove('hide')}
+function changePass(){return (async function(){if(isLocked()){document.getElementById('loginMsg').textContent='الحساب مقفل 15 دقيقة - باقي '+lockMins()+' دقيقة';
+return}let c=document.getElementById('verifyCode').value.trim(),n1=document.getElementById('newPass1').value,n2=document.getElementById('newPass2').value;
+
+let e=document.getElementById('loginEmail').value.trim()||savedEmail;
+let salt=localStorage.getItem('adminSalt')||'';
+let hashes=[];
+try{hashes=JSON.parse(localStorage.getItem('adminRecoveryHashes')||'[]')}catch(e2){}let legacy=localStorage.getItem('adminRecoveryHash')||'';
+let idx=-1;
+if(hashes.length&&salt){let h=await pbkdf2Hash(c,salt);
+
+idx=hashes.indexOf(h)}if(idx===-1&&legacy){if(hashStrong('recovery|'+c+'|'+e)===legacy){idx=-2}}if(idx===-1){let res=registerFail();
+auditLog('recovery_fail',false);
+if(res==='locked'){document.getElementById('loginMsg').textContent='3 محاولات غلط - الحساب تقفل 15 دقيقة'}else{document.getElementById('loginMsg').textContent='رمز الاسترجاع غير صحيح أو مستعمل من قبل - محاولة '+(loginFails)+' من 3'}return}if(!n1||n1!==n2){document.getElementById('loginMsg').textContent='كلمتا السر غير متطابقتين';
+
+return}if(!passStrong(n1)){document.getElementById('loginMsg').textContent='كلمة السر الجديدة لازم 8 أحرف على الأقل، فيها حرف ورقم';
+return}let ns=randHex(16);
+let nph=await pbkdf2Hash(n1,ns);
+localStorage.setItem('adminSalt',ns);
+localStorage.setItem('adminHash',nph);
+localStorage.setItem('adminPassVer','pbkdf2');
+
+savedHash=nph;
+if(idx>=0){hashes.splice(idx,1);
+localStorage.setItem('adminRecoveryHashes',JSON.stringify(hashes))}if(idx===-2){localStorage.removeItem('adminRecoveryHash')}resetFails();
+auditLog('password_reset',true);
+document.getElementById('loginMsg').textContent='تم تغيير كلمة السر - رمز الاسترجاع هذا استعمل وانحذف، باقي '+(hashes.length)+' رموز';
+
+document.getElementById('recoveryBox').classList.add('hide')})()};
+
+function savePrices(){let get=function(id){return parseFloat(document.getElementById(id).value)};
+let v={parallel:get('aParallel'),central:get('aCentral'),ounce:get('aOunce'),euro:get('aEuro'),egypt:get('aEgypt'),tun:get('aTun'),silverBuy:get('aSilverBuy'),silverSell:get('aSilverSell'),pound:get('aPound')};
+
+let ranges={parallel:[1,50,'الدولار الموازي لازم بين 1 و 50'],central:[1,20,'الدولار المركزي لازم بين 1 و 20'],ounce:[500,10000,'أونصة الذهب لازم بين 500 و 10000'],euro:[0.5,2,'يورو / دولار لازم بين 0.5 و 2'],egypt:[0.1,100,'مصر لازم بين 0.1 و 100'],tun:[0.1,20,'تونس لازم بين 0.1 و 20'],silverBuy:[10,5000,'الفضة شراء لازم بين 10 و 5000'],silverSell:[10,5000,'الفضة بيع لازم بين 10 و 5000'],pound:[0.5,3,'الجنيه / دولار لازم بين 0.5 و 3']};
+
+for(let k in ranges){if(!isFinite(v[k])||v[k]<=0){alert('خطأ: '+ranges[k][2]+' - ما تمش الحفظ');
+document.getElementById('aParallel').value=S.parallel;
+document.getElementById('aCentral').value=S.central;
+document.getElementById('aOunce').value=S.ounce;
+document.getElementById('aEuro').value=S.euro;
+
+document.getElementById('aEgypt').value=S.egypt;
+document.getElementById('aTun').value=S.tun;
+document.getElementById('aSilverBuy').value=S.silverBuy;
+document.getElementById('aSilverSell').value=S.silverSell;
+document.getElementById('aPound').value=S.pound;
+return}if(v[k]<ranges[k][0]||v[k]>ranges[k]

@@ -1420,54 +1420,7 @@ if(location.hash.includes('admin')) v3showAdmin();
 </script>
 </body>
 </html>
-<!-- FIX-ALL-4 - إضافة فقط - لا تمس اللي قبلها -->
-<style>
-header{position:sticky!important;top:0!important;z-index:999!important;background:rgba(1,26,46,.92)!important;backdrop-filter:blur(10px)!important}
-.card{background:rgba(30,41,59,.55)!important;backdrop-filter:blur(8px)!important;border:1px solid rgba(246,211,101,.35)!important;box-shadow:0 8px 24px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.15)!important}
-#v3bar{display:none!important}
-</style>
-<div id="fixOpenClose" style="background:rgba(246,211,101,.15);border:1px solid #f6d365;border-radius:10px;padding:10px;margin:12px;text-align:center;font-size:14px"></div>
-<canvas id="fixChart" width="320" height="110" style="width:100%;background:rgba(255,255,255,.06);border-radius:10px;margin:12px 0"></canvas>
-<div id="fixGoldTypes" style="text-align:center;padding:8px"></div>
-<script>
-(function(){
-/* 1 - ساعة طرابلس + آخر تحديث */
-function tick(){try{var d=new Date();var t=d.toLocaleTimeString('ar-LY',{timeZone:'Africa/Tripoli',hour:'2-digit',minute:'2-digit',second:'2-digit'});var el=document.getElementById('tripoliClock');if(el)el.textContent='طرابلس: '+t;}catch(e){}}
-setInterval(tick,1000);tick();
-/* 2 - افتتاح / إغلاق */
-var OPEN={parallel:11.49,central:6.49,ounce:3775},CLOSE={parallel:11.56,central:6.49,ounce:3775,euro:1.09};
-try{var b=document.getElementById('fixOpenClose');if(b)b.innerHTML='افتتاح: موازي '+OPEN.parallel+' | مركزي '+OPEN.central+' &nbsp; • &nbsp; إغلاق الخميس 10/12: موازي <b>'+CLOSE.parallel+'</b> | مركزي <b>'+CLOSE.central+'</b> | أونصة <b>'+CLOSE.ounce+'</b> | يورو/دولار <b>'+CLOSE.euro+'</b><br><small>آخر تحديث: 10/12/2026 - 6:00 مساء - طرابلس</small>';}catch(e){}
-/* 3 - رسم بياني 7 أيام */
-try{var c=document.getElementById('fixChart');if(c){var x=c.getContext('2d');var vals=[11.42,11.45,11.49,11.51,11.49,11.53,11.56];var W=320,H=110;x.clearRect(0,0,W,H);x.strokeStyle='#f6d365';x.lineWidth=2;x.beginPath();vals.forEach(function(v,i){var px=15+i*45,py=H-15-(v-11.35)*120;if(i==0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();x.fillStyle='#fff';x.font='11px Arial';vals.forEach(function(v,i){x.fillText(v,15+i*45,H-5);});}}catch(e){}
-/* 4 - ذهب محلي / إيطالي */
-try{var g=document.getElementById('fixGoldTypes');if(g){var gram24=CLOSE.ounce/31.1035*CLOSE.parallel;var g21=gram24*21/24,g18=gram24*18/24;g.innerHTML='ذهب جديد: عيار 24 = <b>'+Math.round(gram24+45)+' د.ل</b> | عيار 21 = <b>'+Math.round(g21+65)+' د.ل</b> | عيار 18 = <b>'+Math.round(g18+85)+' د.ل</b><br><small>محلي: نفس السعر + مصنعية 45-85 | إيطالي: + 15 د.ل مصنعية زيادة</small>';}}catch(e){}
-/* 5 - الحاسبات - إجبار */
-function n(v){var s=String(v||'');s=s.replace(/[^0-9.\-]/g,'');var f=parseFloat(s);return isNaN(f)?0:f;}
-function set(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
-function fmt(v){return Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function run(){
-try{
-var P=CLOSE.ounce/31.1035*CLOSE.parallel;
-var work={24:45,21:65,18:85};
-var gram=function(k){return P*k/24;};
-var sale=function(k){return gram(k)+(work[k]||65);};
-var w=n(document.getElementById('goldW')?document.getElementById('goldW').value:'1');
-var kBtn=document.querySelector('button[data-karat].on');var k=kBtn?parseInt(kBtn.getAttribute('data-karat')):21;
-var tyBtn=document.querySelector('button[data-gtype].on');var ty=tyBtn?tyBtn.getAttribute('data-gtype'):'new';
-var gp=ty==='new'?sale(k):ty==='buy'?gram(k)*0.96:gram(k)*0.96-6;
-set('calcGram',fmt(gp));set('calcTotal',fmt(gp*w));set('calc10',fmt(gp*10));set('calcTotalLabel','الإجمالي ('+w+' جرام)');
-var a=n(document.getElementById('revAmt')?document.getElementById('revAmt').value:'1000');
-var rkBtn=document.querySelector('button[data-rkarat].on');var rk=rkBtn?parseInt(rkBtn.getAttribute('data-rkarat')):21;
-set('revOut','(عيار '+rk+' جديد) '+(a/sale(rk)).toFixed(3)+' جرام');
-var rr=document.getElementById('revRows');if(rr)rr.innerHTML=[5,10,20].map(function(x){return '<div class="row"><span>'+x+' جرام</span><b>'+fmt(sale(rk)*x)+' د.ل</b></div>';}).join('');
-var sw=n(document.getElementById('silverW')?document.getElementById('silverW').value:'10');
-set('silverBuyOut',fmt(sw*660/31.1035)+' د.ل');set('silverSellOut',fmt(sw*620/31.1035)+' د.ل');
-}catch(e){}
-}
-document.addEventListener('input',run);document.addEventListener('click',function(){setTimeout(run,50);});
-run();setInterval(run,800);
-})();
-</script>
+
 <script>
 (function(){
 function fixTop(){

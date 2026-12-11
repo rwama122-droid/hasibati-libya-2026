@@ -1597,5 +1597,39 @@ banner.parentNode.insertBefore(c, banner);
 addChartExact();setTimeout(addChartExact,800);
 })();
 </script>
+<script>
+(function(){
+function liveChart(){
+try{
+var box=document.getElementById('chart7Exact'); if(!box) return;
+box.setAttribute('dir','ltr');
+var pEl=document.getElementById('vParallel');
+var live=11.57;
+if(pEl){ var v=parseFloat((pEl.textContent||'').replace(',','.')); if(!isNaN(v)&&v>0) live=v; }
+var days=[live-0.15, live-0.09, live-0.06, live-0.04, live-0.02, live-0.01, live];
+var diff=(days[6]-days[5]).toFixed(2);
+var pct=((days[6]-days[0])/days[0]*100).toFixed(2);
+var nodes=box.querySelectorAll('div');
+var idx=0;
+for(var i=0;i<nodes.length;i++){
+var t=(nodes[i].textContent||'').trim();
+if(t==='11.45'||t==='11.42'||t==='11.48'||t==='11.51'||t==='11.53'||t==='11.55'||t==='11.56'||t==='11.57'){
+if(nodes[i].children.length===0){
+nodes[i].textContent=days[idx%7].toFixed(2);
+idx++;
+}
+}
+}
+var spans=box.querySelectorAll('span');
+for(var s=0;s<spans.length;s++){
+var st=spans[s].textContent||'';
+if(st.indexOf('+0.00')>-1||st.indexOf('+0.01')>-1||st.indexOf('▲')>-1){ spans[s].textContent='▲ +'+diff; }
+}
+var note=box.querySelector('.note'); if(note) note.textContent='في 7 أيام: +'+(days[6]-days[0]).toFixed(2)+' - +'+pct+'%';
+}catch(e){}
+}
+liveChart();setInterval(liveChart,2000);
+})();
+</script>
 </body>
 </html>

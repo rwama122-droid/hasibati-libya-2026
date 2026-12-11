@@ -1418,22 +1418,50 @@ if(location.hash.includes('admin')) v3showAdmin();
 })();
 
 </script>
-<script id="chartLiveFixed">
+<script id="chartLiveFixed2">
 (function(){
-  var old=document.getElementById('chartLiveBox'); if(old) old.remove();
-  var vals=[11.42,11.45,11.49,11.51,11.49,11.56,11.57];
-  var days=['السبت 5/12','الأحد 6/12','الاثنين 7/12','الثلاثاء 8/12','الأربعاء 9/12','الخميس 10/12','الجمعة 11/12'];
-  var min=11.42, max=11.57, range=max-min;
-  var X=function(i){return (20+i*(280/6)).toFixed(1);};
-  var Y=function(v){return (90-(v-min)/range*70).toFixed(1);};
-  var pts=vals.map(function(v,i){return X(i)+','+Y(v);}).join(' ');
-  var dots=vals.map(function(v,i){return '<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="#f6d365" stroke="#0a1426" stroke-width="1.5"/>';}).join('');
-  var boxes=vals.map(function(v,i){return '<div style="flex:1;background:'+(i===6?'#f6d365;color:#0a1426':'#0a1426;color:#fff')+';border:1px solid #f6d365;border-radius:8px;padding:6px 2px;text-align:center;font-size:11px"><div>'+days[i]+'</div><div style="font-weight:900" dir="ltr">'+v.toFixed(2)+'</div></div>';}).join('');
-  var box=document.createElement('div');
-  box.id='chartLiveBox';
-  box.style.cssText='display:block;margin:12px;background:#13224d;border:1px solid #f6d365;border-radius:12px;padding:12px;';
-  box.innerHTML=[STRIPPED 506 bytes]+pts+'" fill="none" stroke="#f6d365" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+dots+'</svg><div style="display:flex;gap:4px;margin-top:6px">'+boxes+'</div>';
-  var hdr=document.querySelector('header'); if(hdr&&hdr.parentNode) hdr.parentNode.insertBefore(box,hdr.nextSibling);
+var old=document.getElementById('chartLiveBox');
+if(old) old.remove();
+var vals=[11.42,11.45,11.49,11.51,11.49,11.56,11.57];
+var days=['السبت 5/12','الاحد 6/12','الاثنين 7/12'];
+days.push('الثلاثاء 8/12','الاربعاء 9/12');
+days.push('الخميس 10/12','الجمعة 11/12');
+var min=11.42,max=11.57,range=max-min;
+function X(i){return (20+i*(280/6)).toFixed(1);}
+function Y(v){return (90-(v-min)/range*70).toFixed(1);}
+var pts='';
+for(var i=0;i<7;i++){pts+=X(i)+','+Y(vals[i])+' ';}
+var dots='';
+for(var i=0;i<7;i++){
+dots+='<circle cx="'+X(i)+'" cy="'+Y(vals[i])+'" r="4" fill="#f6d365" />';
+}
+var boxes='';
+for(var i=0;i<7;i++){
+var bg=i===6?'#f6d365':'#0a1426';
+var fg=i===6?'#0a1426':'#fff';
+boxes+='<div style="flex:1;background:'+bg+';color:'+fg;
+boxes+=';border:1px solid #f6d365;border-radius:8px;padding:6px 2px;';
+boxes+='text-align:center;font-size:11px"><div>'+days[i]+'</div>';
+boxes+='<div style="font-weight:900" dir="ltr">'+vals[i].toFixed(2)+'</div></div>';
+}
+var box=document.createElement('div');
+box.id='chartLiveBox';
+box.style.cssText='display:block;margin:12px;background:#13224d;';
+box.style.cssText+='border:1px solid #f6d365;border-radius:12px;padding:12px;';
+var h='';
+h+='<div style="display:flex;justify-content:space-between">';
+h+='<b style="color:#fff;font-size:15px">رسم الدولار اخر 7 ايام</b>';
+h+='<span style="background:#f6d365;color:#0a1426;border-radius:20px;';
+h+='padding:3px 10px;font-weight:900;font-size:12px" dir="ltr">▲ +0.01</span></div>';
+h+='<div style="color:#b9c0d6;font-size:12px;margin-top:2px">';
+h+='الدولار الموازي - اخر 7 ايام</div>';
+h+=[STRIPPED 73 bytes];
+h+='<polyline points="'+pts+'" fill="none" stroke="#f6d365" stroke-width="2.5" />';
+h+=dots+'</svg>';
+h+='<div style="display:flex;gap:4px;margin-top:6px">'+boxes+'</div>';
+box.innerHTML=h;
+var hdr=document.querySelector('header');
+if(hdr&&hdr.parentNode) hdr.parentNode.insertBefore(box,hdr.nextSibling);
 })();
 </script>
   </body>

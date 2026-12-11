@@ -1549,19 +1549,18 @@ fixAll();setTimeout(fixAll,500);setTimeout(fixAll,1500);
 function fixPrices(){
 try{
 function set(id,v){var e=document.getElementById(id); if(e) e.textContent=v;}
-set('vCentral','6.49'); set('vParallel','11.56'); set('vDiff','5.07'); set('vDiffPct','78.12%');
+set('vCentral','6.49'); set('vParallel','11.57'); set('vDiff','5.08'); set('vDiffPct','78.27%');
 var o=document.getElementById('hdrOpen'); if(o) o.textContent='11.56';
-var c=document.getElementById('hdrClose'); if(c) c.textContent='11.56';
-var u=document.getElementById('hdrUpdate'); if(u) u.textContent='الخميس، 10 ديسمبر 2026 - 06:00:00 م';
-var u2=document.getElementById('updateInfo'); if(u2) u2.textContent='آخر تحديث: الخميس، 10 ديسمبر 2026 - 06:00:00 م';
-if(window.CLOSE){window.CLOSE.parallel=11.56; window.CLOSE.central=6.49; window.CLOSE.ounce=3775;}
-try{localStorage.setItem('hasibatiPrices', JSON.stringify({parallel:11.56,central:6.49,ounce:3775}));}catch(e){}
+var c=document.getElementById('hdrClose'); if(c) c.textContent='11.57';
+var u=document.getElementById('hdrUpdate'); if(u) u.textContent='الجمعة، 11 ديسمبر 2026 - 06:00:00';
+var u2=document.getElementById('updateInfo'); if(u2) u2.textContent='آخر تحديث: الجمعة، 11 ديسمبر 2026 - 06:00:00';
+if(window.CLOSE){window.CLOSE.parallel=11.57; window.CLOSE.central=6.49; window.CLOSE.ounce=3728;}
+try{localStorage.setItem('hasibatiPrices', JSON.stringify({parallel:11.57,central:6.49,ounce:3728}));}catch(e){}
 }catch(e){}
 }
 fixPrices();setInterval(fixPrices,1000);
 })();
 </script>
-
 <script>
 (function(){
 function rebuildChart(){

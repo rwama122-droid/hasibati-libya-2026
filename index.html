@@ -1509,5 +1509,40 @@ fixHdr();setInterval(fixHdr,1000);
 .c3{border:none !important;padding:0 !important}
 header[data-locked="approved-header"] > div:nth-child(2){flex-direction:row-reverse !important}
 </style>
+<script>
+(function(){
+function fixAll(){
+try{
+var hdr=document.querySelector('header');
+if(!hdr) return;
+var divs=hdr.querySelectorAll('div');
+var live=null,dots=null;
+for(var i=0;i<divs.length;i++){
+var t=(divs[i].textContent||'').trim();
+if(t==='م'){divs[i].remove();}
+if(t==='مباشر') live=divs[i];
+if(t==='●●') dots=divs[i];
+}
+if(dots){
+dots.style.fontSize='12px';
+dots.style.letterSpacing='2px';
+dots.style.lineHeight='1';
+dots.style.display='flex';
+dots.style.alignItems='center';
+}
+if(live&&dots&&live.parentNode){
+var p=live.parentNode;
+p.style.display='flex';
+p.style.justifyContent='space-between';
+p.style.alignItems='center';
+p.style.flexDirection='row';
+p.insertBefore(live,p.firstChild);
+p.appendChild(dots);
+}
+}catch(e){}
+}
+fixAll();setTimeout(fixAll,500);setTimeout(fixAll,1500);
+})();
+</script>
 </body>
 </html>

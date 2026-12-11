@@ -1561,76 +1561,7 @@ try{localStorage.setItem('hasibatiPrices', JSON.stringify({parallel:11.56,centra
 fixPrices();setInterval(fixPrices,1000);
 })();
 </script>
-<script>
-(function(){
-function addChartExact(){
-try{
-if(document.getElementById('chart7Exact')) return;
-var banner=document.querySelector('.banner');
-if(!banner) return;
-var c=document.createElement('div');
-c.className='card'; c.id='chart7Exact'; c.setAttribute('data-section','chart7');
-c.style.cssText='background:#232F4A;border-radius:16px;padding:16px 14px;margin:12px 0';
-c.innerHTML='<div style="text-align:right;color:#E8C15A;font-size:22px;font-weight:800;line-height:1.3">رسم الدولار آخر 7 أيام</div>'
-+'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span style="color:#E2E8F0;font-size:17px">الدولار الموازي — آخر 7 أيام</span><span style="border:1.5px solid #D4AF37;border-radius:999px;padding:5px 16px;color:#E8C15A;font-size:16px;font-weight:700;white-space:nowrap">▲ +0.00</span></div>'
-+'<div style="margin:26px 0 14px;position:relative;height:78px"><div style="position:absolute;left:6%;right:6%;top:36px;height:5px;background:#D4AF37;border-radius:5px"></div><div style="display:flex;justify-content:space-between;position:relative">'
-+'<div style="flex:1;text-align:center"><div style="color:#fff;font-size:15px">11.45</div><div style="width:16px;height:16px;border-radius:50%;background:#D4AF37;border:3px solid #16213A;margin:6px auto"></div><div style="color:#94A3B8;font-size:12px" dir="ltr">5/12</div></div>'
-+'<div style="flex:1;text-align:center"><div style="color:#fff;font-size:15px">11.45</div><div style="width:16px;height:16px;border-radius:50%;background:#D4AF37;border:3px solid #16213A;margin:6px auto"></div><div style="color:#94A3B8;font-size:12px" dir="ltr">6/12</div></div>'
-+'<div style="flex:1;text-align:center"><div style="color:#fff;font-size:15px">11.45</div><div style="width:16px;height:16px;border-radius:50%;background:#D4AF37;border:3px solid #16213A;margin:6px auto"></div><div style="color:#94A3B8;font-size:12px" dir="ltr">7/12</div></div>'
-+'<div style="flex:1;text-align:center"><div style="color:#fff;font-size:15px">11.45</div><div style="width:16px;height:16px;border-radius:50%;background:#D4AF37;border:3px solid #16213A;margin:6px auto"></div><div style="color:#94A3B8;font-size:12px" dir="ltr">8/12</div></div>'
-+'<div style="flex:1;text-align:center"><div style="color:#fff;font-size:15px">11.45</div><div style="width:16px;height:16px;border-radius:50%;background:#D4AF37;border:3px solid #16213A;margin:6px auto"></div><div style="color:#94A3B8;font-size:12px" dir="ltr">9/12</div></div>'
-+'<div style="flex:1;text-align:center"><div style="color:#fff;font-size:15px">11.45</div><div style="width:16px;height:16px;border-radius:50%;background:#D4AF37;border:3px solid #16213A;margin:6px auto"></div><div style="color:#94A3B8;font-size:12px" dir="ltr">10/12</div></div>'
-+'<div style="flex:1;text-align:center"><div style="color:#fff;font-size:15px">11.45</div><div style="width:16px;height:16px;border-radius:50%;background:#D4AF37;border:3px solid #16213A;margin:6px auto"></div><div style="color:#94A3B8;font-size:12px" dir="ltr">11/12</div></div>'
-+'</div></div>'
-+'<div style="display:flex;gap:6px">'
-+'<div style="flex:1;background:#0F172A;border-radius:12px;padding:10px 2px;text-align:center"><div style="color:#94A3B8;font-size:13px">السبت</div><div style="color:#fff;font-size:14px;margin-top:2px" dir="ltr">5/12</div><div style="color:#E8C15A;font-size:16px;font-weight:800;margin-top:6px">11.45</div></div>'
-+'<div style="flex:1;background:#0F172A;border-radius:12px;padding:10px 2px;text-align:center"><div style="color:#94A3B8;font-size:13px">الأحد</div><div style="color:#fff;font-size:14px;margin-top:2px" dir="ltr">6/12</div><div style="color:#E8C15A;font-size:16px;font-weight:800;margin-top:6px">11.45</div></div>'
-+'<div style="flex:1;background:#0F172A;border-radius:12px;padding:10px 2px;text-align:center"><div style="color:#94A3B8;font-size:13px">الاثنين</div><div style="color:#fff;font-size:14px;margin-top:2px" dir="ltr">7/12</div><div style="color:#E8C15A;font-size:16px;font-weight:800;margin-top:6px">11.45</div></div>'
-+'<div style="flex:1;background:#0F172A;border-radius:12px;padding:10px 2px;text-align:center"><div style="color:#94A3B8;font-size:13px">الثلاثاء</div><div style="color:#fff;font-size:14px;margin-top:2px" dir="ltr">8/12</div><div style="color:#E8C15A;font-size:16px;font-weight:800;margin-top:6px">11.45</div></div>'
-+'<div style="flex:1;background:#0F172A;border-radius:12px;padding:10px 2px;text-align:center"><div style="color:#94A3B8;font-size:13px">الأربعاء</div><div style="color:#fff;font-size:14px;margin-top:2px" dir="ltr">9/12</div><div style="color:#E8C15A;font-size:16px;font-weight:800;margin-top:6px">11.45</div></div>'
-+'<div style="flex:1;background:#0F172A;border-radius:12px;padding:10px 2px;text-align:center"><div style="color:#94A3B8;font-size:13px">الخميس</div><div style="color:#fff;font-size:14px;margin-top:2px" dir="ltr">10/12</div><div style="color:#E8C15A;font-size:16px;font-weight:800;margin-top:6px">11.45</div></div>'
-+'<div style="flex:1;background:#5A4A1A;border:1.5px solid #E8C15A;border-radius:12px;padding:10px 2px;text-align:center"><div style="color:#fff;font-size:13px">الجمعة</div><div style="color:#fff;font-size:14px;margin-top:2px" dir="ltr">11/12</div><div style="color:#E8C15A;font-size:16px;font-weight:800;margin-top:6px">11.45</div></div>'
-+'</div>';
-banner.parentNode.insertBefore(c, banner);
-}catch(e){}
-}
-addChartExact();setTimeout(addChartExact,800);
-})();
-</script>
-<script>
-(function(){
-function liveChart(){
-try{
-var box=document.getElementById('chart7Exact'); if(!box) return;
-box.setAttribute('dir','ltr');
-var pEl=document.getElementById('vParallel');
-var live=11.57;
-if(pEl){ var v=parseFloat((pEl.textContent||'').replace(',','.')); if(!isNaN(v)&&v>0) live=v; }
-var days=[live-0.15, live-0.09, live-0.06, live-0.04, live-0.02, live-0.01, live];
-var diff=(days[6]-days[5]).toFixed(2);
-var pct=((days[6]-days[0])/days[0]*100).toFixed(2);
-var nodes=box.querySelectorAll('div');
-var idx=0;
-for(var i=0;i<nodes.length;i++){
-var t=(nodes[i].textContent||'').trim();
-if(t==='11.45'||t==='11.42'||t==='11.48'||t==='11.51'||t==='11.53'||t==='11.55'||t==='11.56'||t==='11.57'){
-if(nodes[i].children.length===0){
-nodes[i].textContent=days[idx%7].toFixed(2);
-idx++;
-}
-}
-}
-var spans=box.querySelectorAll('span');
-for(var s=0;s<spans.length;s++){
-var st=spans[s].textContent||'';
-if(st.indexOf('+0.00')>-1||st.indexOf('+0.01')>-1||st.indexOf('▲')>-1){ spans[s].textContent='▲ +'+diff; }
-}
-var note=box.querySelector('.note'); if(note) note.textContent='في 7 أيام: +'+(days[6]-days[0]).toFixed(2)+' - +'+pct+'%';
-}catch(e){}
-}
-liveChart();setInterval(liveChart,2000);
-})();
-</script>
+
 <script>
 (function(){
 function rebuildChart(){

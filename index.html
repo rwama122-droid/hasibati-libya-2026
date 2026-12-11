@@ -73,24 +73,20 @@ async function sendSupabaseReset(){ return {ok:false, reason:"local-only"}; }
 function getSupabase(){ return null; }
 
 </script>
-<div class="topbar"><div id="topDate">التاريخ: -</div><div class="liveBtn">● مباشر</div><div id="topClock">ساعة طرابلس: -</div></div>
+  <header data-locked="approved-header" style="background:linear-gradient(135deg,rgba(64,110,180,.85),rgba(10,26,51,.97));padding:14px 12px 12px;text-align:center;position:sticky;top:0;z-index:200">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+<div style="text-align:right;min-width:90px"><div style="color:#fff;font-size:13px">التاريخ</div><div id="hdrDate" style="color:#fff;font-size:18px;font-weight:800;margin-top:4px">2026/12/11</div><div style="color:#f6d365;font-size:15px;font-weight:800;margin-top:4px">الجمعة</div></div>
+<div style="text-align:center"><div class="logo"><div class="c1"><div class="c2"><div class="c3">حاسبتي</div></div></div></div><div style="color:#f6d365;font-size:12px;letter-spacing:4px;margin-top:6px">HASIBATI</div></div>
+<div style="text-align:left;min-width:90px"><div style="color:#fff;font-size:13px">توقيت طرابلس</div><div id="hdrClock" style="color:#fff;font-size:18px;font-weight:800;margin-top:4px">12:14:35</div><div style="color:#fff;font-size:15px;margin-top:4px">م</div></div>
 </div>
-<!-- HEADER LOCKED - APPROVED - DO NOT EDIT - الشريط معتمد ومجمد -->
-<header data-locked="approved-header">
-<div class="logo"><div class="c1"><div class="c2"><div class="c3">حاسبتي</div></div></div></div>
-<h1 id="siteTitle">hasibati-libya</h1>
-<div class="sub" id="siteSub">أسعار الذهب والعملات في ليبيا - أسعار لحظية</div>
-<div class="datetime-frozen">
-<div class="datetime-row">
-<div id="tripoliClock">ساعة طرابلس: -</div>
-<div id="autoDate">التاريخ التلقائي: -</div>
-</div>
-<div id="updateInfo">آخر تحديث: 8 ديسمبر 2026 - 8:10 مساء</div>
-<div id="updateInfoTop" style="display:none">آخر تحديث: 8 ديسمبر 2026 - 8:10 مساء</div>
-</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><div style="border:1.5px solid #d4af37;border-radius:20px;padding:5px 18px;color:#f6d365;font-size:14px;font-weight:800;background:#0f1a2e">مباشر</div><div></div><div style="color:#f6d365;font-size:16px">●●</div></div>
+<h1 id="siteTitle" style="margin:8px 0 2px">hasibati-libya</h1>
+<div style="color:#f6d365;font-size:17px;font-weight:700">gold prices in Libya</div>
+<div style="margin-top:12px;background:#0a1f3a;border:1px solid #1e3a5f;border-radius:12px;padding:10px 12px;color:#fff;font-size:14px;line-height:1.9">الدولار - الافتتاح: <span id="hdrOpen">11.49</span> د.ل · الإغلاق: <span id="hdrClose">11.49</span> د.ل | آخر تحديث: <span id="hdrUpdate">الخميس، 10 ديسمبر 2026 - 01:11:42 م</span></div>
+<div style="display:none"><div id="tripoliClock">ساعة طرابلس: -</div><div id="autoDate">التاريخ التلقائي: -</div><div id="updateInfo">آخر تحديث: الخميس، 10 ديسمبر 2026 - 01:11:42 م</div></div>
 </header>
 <div class="wrap">
-<div class="banner" data-section="banner">الأسعار استرشادية - تحدث يوميا - تأكد من محلك قبل البيع أو الشراء</div>
+<div class="banner" data-section="banner">الأسعار استرشادية - تحدث يوميا - تأكد من محلك قبل البيع أو الشراء</div>  
 <div id="sections">
 <div class="card" data-section="dollarBox">
 <h2>الدولار - المركزي والسوق السوداء والفرق</h2>
@@ -1484,6 +1480,20 @@ var td=document.getElementById('topDate'); if(td) td.textContent='التاريخ
 }catch(e){}
 }
 fixTop();setInterval(fixTop,1000);
+})();
+</script>
+<script>
+(function(){
+function fixHdr(){
+try{
+var now=new Date();
+var t=new Intl.DateTimeFormat('ar-LY',{timeZone:'Africa/Tripoli',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+var dNum=new Intl.DateTimeFormat('ar-LY',{timeZone:'Africa/Tripoli',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+var hc=document.getElementById('hdrClock'); if(hc) hc.textContent=t;
+var hd=document.getElementById('hdrDate'); if(hd) hd.textContent=dNum;
+}catch(e){}
+}
+fixHdr();setInterval(fixHdr,1000);
 })();
 </script>
 </body>

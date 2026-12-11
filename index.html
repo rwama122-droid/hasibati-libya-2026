@@ -1561,25 +1561,5 @@ try{localStorage.setItem('hasibatiPrices', JSON.stringify({parallel:11.56,centra
 fixPrices();setInterval(fixPrices,1000);
 })();
 </script>
-<script>
-(function(){
-function hideGray(){
-try{
-var all=document.querySelectorAll('div');
-for(var i=0;i<all.length;i++){
-var t=all[i].textContent||'';
-if(t.indexOf('إغلاق الخميس')>-1 && t.indexOf('10/12/2026')>-1){
-var box=all[i];
-if(box.style) box.style.display='none';
-var p=box.parentNode;
-if(p && p.style) p.style.display='none';
-break;
-}
-}
-}catch(e){}
-}
-hideGray();setTimeout(hideGray,500);setTimeout(hideGray,1500);
-})();
-</script>
 </body>
 </html>

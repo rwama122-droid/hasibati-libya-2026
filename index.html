@@ -43,6 +43,10 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:14px}
 .adminRow{display:flex;gap:6px;flex-wrap:wrap;background:#0f1a2e;border:1px solid #334155;border-radius:10px;padding:8px;margin:6px 0}
 .adminRow button{width:auto;flex:1;padding:7px;font-size:12px}
 .editable{outline:2px dashed #f6d365}
+.topbar{position:relative;z-index:100;background:#111f38;padding:8px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:2px solid #d4af37;width:100%;direction:rtl}
+#topDate{color:#fff;font-size:13px;font-weight:800}
+#topClock{color:#f6d365;font-size:13px;font-weight:800}
+.liveBtn{background:#16a34a;color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px}
 </style>
 <meta name="robots" content="index, follow">
 <meta name="description" content="حاسبتي ليبيا - أسعار الذهب والدولار والعملات في ليبيا محدثة يوميا">
@@ -69,7 +73,7 @@ async function sendSupabaseReset(){ return {ok:false, reason:"local-only"}; }
 function getSupabase(){ return null; }
 
 </script>
-<div class="topbar" style="display:none">
+<div class="topbar"><div id="topDate">التاريخ: -</div><div class="liveBtn">● مباشر</div><div id="topClock">ساعة طرابلس: -</div></div>
 </div>
 <!-- HEADER LOCKED - APPROVED - DO NOT EDIT - الشريط معتمد ومجمد -->
 <header data-locked="approved-header">
@@ -1466,6 +1470,20 @@ set('silverBuyOut',fmt(sw*660/31.1035)+' د.ل');set('silverSellOut',fmt(sw*620/
 }
 document.addEventListener('input',run);document.addEventListener('click',function(){setTimeout(run,50);});
 run();setInterval(run,800);
+})();
+</script>
+<script>
+(function(){
+function fixTop(){
+try{
+var now=new Date();
+var t=new Intl.DateTimeFormat('ar-LY',{timeZone:'Africa/Tripoli',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(now);
+var d=new Intl.DateTimeFormat('ar-LY',{timeZone:'Africa/Tripoli',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+var tc=document.getElementById('topClock'); if(tc) tc.textContent='ساعة طرابلس: '+t;
+var td=document.getElementById('topDate'); if(td) td.textContent='التاريخ: '+d;
+}catch(e){}
+}
+fixTop();setInterval(fixTop,1000);
 })();
 </script>
 </body>

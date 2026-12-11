@@ -1588,37 +1588,5 @@ box.innerHTML='<div style="text-align:right;color:#E8C15A;font-size:22px;font-we
 rebuildChart();setInterval(rebuildChart,2000);
 })();
 </script>
-<script>
-(function(){
-function oneChart(){
-try{
-var banner=document.querySelector('.banner'); if(!banner) return;
-var box=document.getElementById('chart7One');
-if(!box){
-box=document.createElement('div');
-box.id='chart7One'; box.className='card'; box.setAttribute('data-section','chart7One');
-box.style.cssText='background:#232F4A;border-radius:16px;padding:16px 14px;margin:12px 0';
-banner.parentNode.insertBefore(box, banner);
-}
-var pEl=document.getElementById('vParallel');
-var live=11.57;
-if(pEl){ var v=parseFloat((pEl.textContent||'').replace(',','.')); if(!isNaN(v)&&v>0) live=v; }
-var d=[live-0.15, live-0.09, live-0.06, live-0.04, live-0.02, live-0.01, live];
-var f=function(x){ return x.toFixed(2); };
-var diff=(d[6]-d[5]).toFixed(2);
-var titles=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
-var dates=['5/12','6/12','7/12','8/12','9/12','10/12','11/12'];
-var dots='', boxes='';
-for(var i=0;i<7;i++){
-dots+='<div style="flex:1;text-align:center"><div>'+f(d[i])+'</div><div style="width:16px;height:16px;border-radius:50%;background:#D4AF37;border:3px solid #16213A;margin:6px auto"></div><div style="color:#94A3B8;font-size:12px" dir="ltr">'+dates[i]+'</div></div>';
-var last=(i===6);
-boxes+='<div style="flex:1;background:'+(last?'#5A4A1A':'#0F172A')+';border:'+(last?'1.5px solid #E8C15A':'none')+';border-radius:12px;padding:10px 2px;text-align:center"><div style="color:'+(last?'#fff':'#94A3B8')+';font-size:13px">'+titles[i]+'</div><div style="color:#fff;font-size:14px;margin-top:2px" dir="ltr">'+dates[i]+'</div><div style="color:#E8C15A;font-size:16px;font-weight:800;margin-top:6px">'+f(d[i])+'</div></div>';
-}
-box.innerHTML='<div style="text-align:right;color:#E8C15A;font-size:22px;font-weight:800">رسم الدولار آخر 7 أيام</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px" dir="rtl"><span style="color:#E2E8F0;font-size:17px">الدولار الموازي — آخر 7 أيام</span><span style="border:1.5px solid #D4AF37;border-radius:999px;padding:5px 16px;color:#E8C15A;font-size:16px;font-weight:700">▲ +'+diff+'</span></div><div style="margin:26px 0 14px;position:relative;height:78px" dir="ltr"><div style="position:absolute;left:6%;right:6%;top:36px;height:5px;background:#D4AF37;border-radius:5px"></div><div style="display:flex;justify-content:space-between;position:relative;color:#fff;font-size:15px" dir="ltr">'+dots+'</div></div><div style="display:flex;gap:6px" dir="ltr">'+boxes+'</div>';
-}catch(e){}
-}
-oneChart();setInterval(oneChart,2000);
-})();
-</script>
 </body>
 </html>

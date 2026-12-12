@@ -1933,5 +1933,16 @@ else (document.getElementById('sections')||document.body).appendChild(box);
   setTimeout(updateSilver,400);
 })();
 </script>
+<script>
+(function(){
+  function movePound(){
+    var pound=document.querySelector('[data-section="pound"]');
+    var egypt=document.querySelector('[data-section="egypt"]');
+    if(pound&&egypt) egypt.parentNode.insertBefore(pound,egypt);
+  }
+  setTimeout(movePound,300);
+  setInterval(movePound,1000);
+})();
+</script>
 </body>
 </html>

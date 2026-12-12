@@ -2077,5 +2077,49 @@ setTimeout(fixGoldCalc, 3000);
   setInterval(function(){ fixType(); renderBuy(); },1000);
 })();
 </script>
+<script>
+(function(){
+  // formatter واحد لطرابلس - اليوم + التاريخ + الساعة من نفس المصدر
+  function tripoliParts(d){
+    var f=new Intl.DateTimeFormat('ar', {
+      timeZone:'Africa/Tripoli',
+      weekday:'long', year:'numeric', month:'2-digit', day:'2-digit',
+      hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false
+    });
+    var o={};
+    f.formatToParts(d||new Date()).forEach(function(p){ o[p.type]=p.value; });
+    return o; // {weekday, year, month, day, hour, minute, second}
+  }
+  function fixHeader(){
+    var p=tripoliParts(new Date());
+    var wd=p.weekday; // الأحد
+    var dateStr=p.year+'/'+p.month+'/'+p.day; // 2026/12/13
+    var timeStr=p.hour+':'+p.minute+':'+p.second; // 12:19:42
+    document.querySelectorAll('span,div,p,small,b').forEach(function(el){
+      if(el.children.length!==0) return;
+      var t=(el.textContent||'').trim();
+      var parent=(el.parentElement||{}).textContent||'';
+      if(parent.indexOf('آخر تحديث')>-1) return; // شريط الإغلاق ما نمسوش
+      // 1) اليوم: الجمعة / السبت / الأحد ...
+      if(['الجمعة','السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'].indexOf(t)>-1){
+        if(t!==wd) el.textContent=wd;
+        return;
+      }
+      // 2) التاريخ: 2026/12/13
+      if(/^\d{4}\/\d{2}\/\d{2}$/.test(t)){
+        if(t!==dateStr) el.textContent=dateStr;
+        return;
+      }
+      // 3) الساعة: 00:19:42 - بشرط يكون جنبها "توقيت طرابلس"
+      if(/^\d{2}:\d{2}:\d{2}$/.test(t)){
+        if(parent.indexOf('طرابلس')>-1 && t!==timeStr) el.textContent=timeStr;
+        return;
+      }
+    });
+  }
+  setTimeout(fixHeader,400);
+  setInterval(fixHeader,1000);
+})();
+</script>
 </body>
 </html>

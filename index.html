@@ -876,7 +876,7 @@ h=d.innerHTML;
          
 }};
 
-let secs=localStorage.getItem('hasibatiSections');if(secs && secs.includes('vParallel') && secs.includes('goldNew') && secs.length>2000)document.getElementById('sections').innerHTML=sanitizeLayoutHtml(secs);else{try{localStorage.removeItem('hasibatiSections');}catch(e){}}}catch(err){}
+let secs=localStorage.getItem('hasibatiSections');if(false && secs &&.includes('vParallel') && secs.includes('goldNew') && secs.length>2000)document.getElementById('sections').innerHTML=sanitizeLayoutHtml(secs);else{try{localStorage.removeItem('hasibatiSections');}catch(e){}}}catch(err){}
 render();
 async function forgotSupabase(){
   const em = (document.getElementById('loginEmail').value||'').trim();

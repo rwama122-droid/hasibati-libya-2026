@@ -1695,5 +1695,66 @@ setTimeout(fixGoldCalc, 500);
 setTimeout(fixGoldCalc, 1500);
 setTimeout(fixGoldCalc, 3000);
 </script>
+<script>
+(function(){
+  function num(x){ x = parseFloat(String(x||'').replace(/[^0-9.\-]/g,'')); return isNaN(x)?0:x; }
+  function fix(){
+    var c = document.querySelector('[data-section="goldCalc"]');
+    if(c){
+      c.style.display = 'block'; c.style.overflow = 'hidden'; c.style.width = '100%';
+      // طلعوا التسميات من جوا صناديق الأزرار
+      var btns = c.querySelectorAll('.btns');
+      var gtypeBtns = null, originBtns = null;
+      btns.forEach(function(b){
+        if(b.querySelector('[data-gtype]')) gtypeBtns = b;
+        if(b.querySelector('[data-origin]')) originBtns = b;
+      });
+      Array.prototype.forEach.call(c.querySelectorAll('div'), function(d){
+        var t = (d.textContent||'').trim();
+        if(t === 'النوع' && gtypeBtns){ c.insertBefore(d, gtypeBtns); }
+        if(t === 'المنشأ' && originBtns){ c.insertBefore(d, originBtns); }
+        if(t === 'العيار'){ c.insertBefore(d, c.querySelector('.btns')); }
+      });
+      Array.prototype.forEach.call(c.children, function(ch){
+        if(ch.classList.contains('btns') || ch.classList.contains('row')) return;
+        ch.style.display = 'block'; ch.style.width = '100%'; ch.style.clear = 'both'; ch.style.textAlign = 'right';
+      });
+      c.querySelectorAll('.btns').forEach(function(b){ b.style.display='flex'; b.style.flexWrap='wrap'; b.style.gap='8px'; b.style.width='100%'; });
+      c.querySelectorAll('.btns button').forEach(function(b){ b.style.flex='1 1 28%'; b.style.minWidth='0'; });
+      c.querySelectorAll('.row').forEach(function(r){ r.style.display='flex'; r.style.justifyContent='space-between'; r.style.width='100%'; });
+    }
+    var w = num(document.getElementById('goldW') ? document.getElementById('goldW').value : 5);
+    var kBtn = document.querySelector('button[data-karat].on');
+    var k = kBtn ? num(kBtn.getAttribute('data-karat')) : 21;
+    var tBtn = document.querySelector('button[data-gtype].on');
+    var ty = tBtn ? tBtn.getAttribute('data-gtype') : 'new';
+    var oBtn = document.querySelector('button[data-origin].on');
+    var org = oBtn ? oBtn.getAttribute('data-origin') : 'local';
+    var ounceEl = document.getElementById('vOunce');
+    var ounce = ounceEl ? num(ounceEl.textContent) : 3728;
+    if(!ounce) ounce = 3728;
+    var gram = ounce / 31.1035 * 11.57 * k / 24;
+    var table = {18:{local:25, italian:55}, 21:{local:30, italian:65}, 24:{local:0, italian:0}};
+    var work = (ty === 'new' && k !== 24) ? ((table[k] && table[k][org]) || 0) : 0;
+    var price = gram + work;
+    function set(id, txt){ var el = document.getElementById(id); if(el) el.textContent = txt; }
+    function fmt(n){ return n.toFixed(2) + ' د.ل'; }
+    set('calcGram', fmt(price));
+    set('calcTotalLabel', 'الإجمالي (' + w + ' جرام)');
+    set('calcTotal', fmt(price * w));
+    set('calc10', fmt(price * 10));
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-karat],button[data-gtype],button[data-origin]') : null;
+    if(!b) return;
+    var sel = b.hasAttribute('data-karat') ? '[data-karat]' : (b.hasAttribute('data-gtype') ? '[data-gtype]' : '[data-origin]');
+    document.querySelectorAll(sel).forEach(function(x){ x.classList.toggle('on', x === b); });
+    fix();
+  });
+  document.addEventListener('input', function(e){ if(e.target && e.target.id === 'goldW') fix(); });
+  setInterval(fix, 1000);
+  setTimeout(fix, 500);
+})();
+</script>
 </body>
 </html>

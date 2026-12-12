@@ -2116,5 +2116,51 @@ else (document.getElementById('sections')||document.body).appendChild(box);
   setInterval(addPasteBox,1500);
 })();
 </script>
+<script>
+(function(){
+  window.savePrices = function(){
+    try{
+      var get = function(id){ var el=document.getElementById(id); return el ? parseFloat(el.value) : NaN; };
+      var v = {parallel:get('aParallel'),central:get('aCentral'),ounce:get('aOunce'),euro:get('aEuro'),egypt:get('aEgypt'),tun:get('aTun'),silverBuy:get('aSilverBuy'),silverSell:get('aSilverSell'),pound:get('aPound')};
+      for(var k in v){ if(!isFinite(v[k])||v[k]<=0){ alert('خانة '+k+' فيها رقم غلط'); return; } }
+      if(v.parallel < v.central){ alert('الموازي لازم أكبر من المركزي'); return; }
+      if(v.silverBuy <= v.silverSell){ alert('فضة شراء لازم أكبر من فضة بيع'); return; }
+
+      // 1) الحفظ أولاً - قبل أي تحديث للشاشة باش ما يتكسرش
+      try{ localStorage.setItem('hasibatiPrices', JSON.stringify(v)); }catch(e){}
+      try{ if(typeof S!=='undefined'){ for(var k in v) S[k]=v[k]; } }catch(e){}
+
+      // 2) تحديث التاريخ - بحماية، لو العنصر مش موجود ما يوقفش
+      var now=new Date();
+      var txt='آخر تحديث: '+now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()+' '+now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+      try{ localStorage.setItem('hasibatiUpdate', txt); }catch(e){}
+      var u1=document.getElementById('updateInfo'); if(u1) u1.textContent=txt;
+      var u2=document.getElementById('updateInfoTop'); if(u2) u2.textContent=txt;
+
+      // 3) تحديث العرض - بحماية
+      try{ if(typeof render==='function') render(); }catch(e){}
+
+      // 4) رسالة تأكيد مرئية + تنبيه - الاثنين
+      var msg=document.getElementById('saveOkMsg');
+      if(!msg){
+        msg=document.createElement('div'); msg.id='saveOkMsg';
+        msg.style.cssText='background:#1faa59;color:#fff;padding:10px;border-radius:10px;text-align:center;margin-top:8px;font-weight:bold';
+        var btn=document.querySelector('button[onclick="savePrices()"]');
+        if(btn) btn.parentNode.insertBefore(msg, btn.nextSibling);
+      }
+      msg.textContent='تم الحفظ ✅ موازي '+v.parallel+' - مركزي '+v.central+' - أونصة '+v.ounce;
+      alert('تم الحفظ والتحديث ✅');
+    }catch(e){
+      alert('صار خطأ في الحفظ: '+e.message);
+    }
+  };
+
+  // ربط الزر مباشرة - حتى لو onclick القديم تكسر
+  setTimeout(function(){
+    var btn=document.querySelector('button[onclick="savePrices()"]');
+    if(btn) btn.addEventListener('click', function(ev){ ev.preventDefault(); window.savePrices(); });
+  }, 500);
+})();
+</script>
 </body>
 </html>

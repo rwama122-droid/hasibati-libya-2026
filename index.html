@@ -1697,67 +1697,6 @@ setTimeout(fixGoldCalc, 3000);
 </script>
 <script>
 (function(){
-  function num(x){ x = parseFloat(String(x||'').replace(/[^0-9.\-]/g,'')); return isNaN(x)?0:x; }
-  function fix(){
-    var c = document.querySelector('[data-section="goldCalc"]');
-    if(c){
-      c.style.display = 'block'; c.style.overflow = 'hidden'; c.style.width = '100%';
-      // طلعوا التسميات من جوا صناديق الأزرار
-      var btns = c.querySelectorAll('.btns');
-      var gtypeBtns = null, originBtns = null;
-      btns.forEach(function(b){
-        if(b.querySelector('[data-gtype]')) gtypeBtns = b;
-        if(b.querySelector('[data-origin]')) originBtns = b;
-      });
-      Array.prototype.forEach.call(c.querySelectorAll('div'), function(d){
-        var t = (d.textContent||'').trim();
-        if(t === 'النوع' && gtypeBtns){ c.insertBefore(d, gtypeBtns); }
-        if(t === 'المنشأ' && originBtns){ c.insertBefore(d, originBtns); }
-        if(t === 'العيار'){ c.insertBefore(d, c.querySelector('.btns')); }
-      });
-      Array.prototype.forEach.call(c.children, function(ch){
-        if(ch.classList.contains('btns') || ch.classList.contains('row')) return;
-        ch.style.display = 'block'; ch.style.width = '100%'; ch.style.clear = 'both'; ch.style.textAlign = 'right';
-      });
-      c.querySelectorAll('.btns').forEach(function(b){ b.style.display='flex'; b.style.flexWrap='wrap'; b.style.gap='8px'; b.style.width='100%'; });
-      c.querySelectorAll('.btns button').forEach(function(b){ b.style.flex='1 1 28%'; b.style.minWidth='0'; });
-      c.querySelectorAll('.row').forEach(function(r){ r.style.display='flex'; r.style.justifyContent='space-between'; r.style.width='100%'; });
-    }
-    var w = num(document.getElementById('goldW') ? document.getElementById('goldW').value : 5);
-    var kBtn = document.querySelector('button[data-karat].on');
-    var k = kBtn ? num(kBtn.getAttribute('data-karat')) : 21;
-    var tBtn = document.querySelector('button[data-gtype].on');
-    var ty = tBtn ? tBtn.getAttribute('data-gtype') : 'new';
-    var oBtn = document.querySelector('button[data-origin].on');
-    var org = oBtn ? oBtn.getAttribute('data-origin') : 'local';
-    var ounceEl = document.getElementById('vOunce');
-    var ounce = ounceEl ? num(ounceEl.textContent) : 3728;
-    if(!ounce) ounce = 3728;
-    var gram = ounce / 31.1035 * 11.57 * k / 24;
-    var table = {18:{local:25, italian:55}, 21:{local:30, italian:65}, 24:{local:0, italian:0}};
-    var work = (ty === 'new' && k !== 24) ? ((table[k] && table[k][org]) || 0) : 0;
-    var price = gram + work;
-    function set(id, txt){ var el = document.getElementById(id); if(el) el.textContent = txt; }
-    function fmt(n){ return n.toFixed(2) + ' د.ل'; }
-    set('calcGram', fmt(price));
-    set('calcTotalLabel', 'الإجمالي (' + w + ' جرام)');
-    set('calcTotal', fmt(price * w));
-    set('calc10', fmt(price * 10));
-  }
-  document.addEventListener('click', function(e){
-    var b = e.target.closest ? e.target.closest('button[data-karat],button[data-gtype],button[data-origin]') : null;
-    if(!b) return;
-    var sel = b.hasAttribute('data-karat') ? '[data-karat]' : (b.hasAttribute('data-gtype') ? '[data-gtype]' : '[data-origin]');
-    document.querySelectorAll(sel).forEach(function(x){ x.classList.toggle('on', x === b); });
-    fix();
-  });
-  document.addEventListener('input', function(e){ if(e.target && e.target.id === 'goldW') fix(); });
-  setInterval(fix, 1000);
-  setTimeout(fix, 500);
-})();
-</script>
-<script>
-(function(){
   var WORK={18:{local:25,italian:55},21:{local:30,italian:65},24:{local:0,italian:0}};
   function num(x){x=parseFloat(String(x==null?'':x).replace(/[^0-9.\-]/g,''));return isNaN(x)?0:x;}
   function getP(){var o=document.getElementById('vOunce'),p=document.getElementById('vParallel');return{ounce:o?num(o.textContent)||3795:3795,par:p?num(p.textContent)||11.57:11.57};}
@@ -1817,79 +1756,7 @@ setTimeout(fixGoldCalc, 3000);
     update();
   }
   document.addEventListener('click',function(e){
-    var b=e.target&&e.target.closest?e.target.closest('button[data-karat],button[data-gtype],button[data-origin],button[data-rkarat],button[data-rtype],button[data-rorigin]'):null;
-    if(!b)return;
-    var card=b.closest('[data-section]');
-    var attr=[ 'data-karat','data-gtype','data-origin','data-rkarat','data-rtype','data-rorigin'].find(function(a){return b.hasAttribute(a);});
-    if(card&&attr){card.querySelectorAll('button['+attr+']').forEach(function(x){x.classList.toggle('on',x===b);});}
-    setTimeout(update,30);
-  },true);
-  document.addEventListener('input',function(e){if(e.target&&(e.target.id==='goldW'||e.target.id==='revAmt'))update();});
-  setInterval(function(){fixTypeLabel();update();},800);
-  setTimeout(init,300);
-})();
-</script>
-<script>
-(function(){
-  var WORK={18:{local:25,italian:55},21:{local:30,italian:65},24:{local:0,italian:0}};
-  function num(x){x=parseFloat(String(x==null?'':x).replace(/[^0-9.\-]/g,''));return isNaN(x)?0:x;}
-  function getP(){var o=document.getElementById('vOunce'),p=document.getElementById('vParallel');return{ounce:o?num(o.textContent)||3795:3795,par:p?num(p.textContent)||11.57:11.57};}
-  function gram(k,P){return P.ounce/31.1035*P.par*k/24;}
-  function work(k,org){if(k===24)return 0;return (WORK[k]&&WORK[k][org])||0;}
-  function sel(card,attr,def){var b=card?card.querySelector('button['+attr+'].on'):null;return b?b.getAttribute(attr):def;}
-  function q(card,id){return card?card.querySelector('#'+id):null;}
-  function updateAll(){
-    var P=getP();
-    document.querySelectorAll('[data-section="goldCalc"]').forEach(function(g){
-      var k=num(sel(g,'data-karat','21'))||21;
-      var ty=sel(g,'data-gtype','new');
-      var org=sel(g,'data-origin','local');
-      var wEl=q(g,'goldW'); var w=wEl?num(wEl.value)||0:0;
-      var gr=gram(k,P); var price=(ty==='new')?gr+work(k,org):gr;
-      var cg=q(g,'calcGram'); if(cg)cg.textContent=price.toFixed(2)+' د.ل';
-      var tl=q(g,'calcTotalLabel'); if(tl)tl.textContent='الإجمالي ('+w+' جرام)';
-      var ct=q(g,'calcTotal'); if(ct)ct.textContent=(price*w).toFixed(2)+' د.ل';
-      var c10=q(g,'calc10'); if(c10)c10.textContent=(price*10).toFixed(2)+' د.ل';
-    });
-    document.querySelectorAll('[data-section="revCalc"]').forEach(function(r){
-      var rk=num(sel(r,'data-rkarat','21'))||21;
-      var rty=sel(r,'data-rtype','new'); if(!rty)rty=sel(r,'data-gtype','new');
-      var rorg=sel(r,'data-rorigin','local'); if(!rorg)rorg=sel(r,'data-origin','local');
-      var aEl=q(r,'revAmt'); var a=aEl?num(aEl.value)||0:0;
-      var rgr=gram(rk,P); var rprice=(rty==='new')?rgr+work(rk,rorg):rgr;
-      var ro=q(r,'revOut'); if(ro)ro.textContent='(عيار '+rk+' '+(rty==='new'?'جديد':'مستعمل')+' '+(rorg==='italian'?'إيطالي':'محلي')+') '+(rprice>0?(a/rprice).toFixed(3):'0.000')+' جرام';
-      var rr=q(r,'revRows'); if(rr)rr.innerHTML=[5,10,20].map(function(x){return '<div class="row"><span>'+x+' جرام</span><b>'+(rprice*x).toFixed(2)+' د.ل</b></div>';}).join('');
-    });
-  }
-  document.addEventListener('input',function(e){if(e.target&&(e.target.id==='goldW'||e.target.id==='revAmt'))updateAll();});
-  setInterval(updateAll,700);
-  setTimeout(updateAll,400);
-})();
-</script>
-<script>
-(function(){
-  var WORK={18:{local:25,italian:55},21:{local:30,italian:65},24:{local:0,italian:0}};
-  function num(x){x=parseFloat(String(x==null?'':x).replace(/[^0-9.\-]/g,''));return isNaN(x)?0:x;}
-  function fmt(x){return x.toFixed(2)+' د.ل';}
-  function row(t,v){return '<div class="row"><span>'+t+'</span><b>'+v+'</b></div>';}
-  function makeBox(){
-    if(document.querySelector('[data-section="goldBuy"]'))return;
-    var ounceCard=document.querySelector('[data-section="ounce"]');
-    var box=document.createElement('div');
-    box.className='card'; box.setAttribute('data-section','goldBuy');
-    box.innerHTML='<h2>أسعار / شراء الذهب</h2><div class="note">قانون المشير — جديد = كسر + مصنعية | مستعمل = الكسر بالضبط بدون مصنعية</div><div id="goldBuy"></div><div class="note">عيار 24 ذهب صافي خام، نقاوة 99.9%</div>';
-    if(ounceCard) ounceCard.parentNode.insertBefore(box,ounceCard.nextSibling);
-else (document.getElementById('sections')||document.body).appendChild(box);
-  }
-  function render(){
-    makeBox();
-    var el=document.getElementById('goldBuy'); if(!el)return;
-    var oEl=document.getElementById('vOunce'), pEl=document.getElementById('vParallel');
-    var ounce=oEl?num(oEl.textContent)||3731:3731;
-    var par=pEl?num(pEl.textContent)||11.57:11.57;
-    var g24=ounce/31.1035*par;
-    var g21=g24*21/24, g18=g24*18/24;
-    var h='';
+    
     h+='<h3>جديد 18 محلي</h3>'+row('كسر 18',fmt(g18))+row('مصنعية',fmt(WORK[18].local))+row('سعر البيع (أنت تشري)',fmt(g18+WORK[18].local))+row('مستعمل شراء',fmt(g18));
     h+='<h3>جديد 18 إيطالي</h3>'+row('كسر 18',fmt(g18))+row('مصنعية',fmt(WORK[18].italian))+row('سعر البيع (أنت تشري)',fmt(g18+WORK[18].italian))+row('مستعمل شراء',fmt(g18));
     h+='<h3>جديد 21 محلي</h3>'+row('كسر 21',fmt(g21))+row('مصنعية',fmt(WORK[21].local))+row('سعر البيع (أنت تشري)',fmt(g21+WORK[21].local))+row('مستعمل شراء',fmt(g21));

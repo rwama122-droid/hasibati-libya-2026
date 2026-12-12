@@ -2200,5 +2200,79 @@ else (document.getElementById('sections')||document.body).appendChild(box);
   setInterval(fixDay,1000);
 })();
 </script>
+<script>
+(function(){
+  var days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function nowTripoli(){
+    var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Tripoli',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(new Date());
+    var g={}; p.forEach(function(x){g[x.type]=+x.value;});
+    return g;
+  }
+  function fixTopBar(){
+    try{
+      var n=nowTripoli();
+      var wd=days[new Date(n.year,n.month-1,n.day).getDay()];
+      var dateTxt=wd+'، '+n.day+' '+months[n.month-1]+' '+n.year;
+      var timeTxt=String(n.hour).padStart(2,'0')+':'+String(n.minute).padStart(2,'0')+':'+String(n.second).padStart(2,'0');
+      var lastTxt=dateTxt+' - '+timeTxt;
+
+      // اقري الأسعار المحفوظة
+      var saved={}; try{ saved=JSON.parse(localStorage.getItem('hasibatiPrices')||'{}'); }catch(e){}
+      var parallel=saved.parallel || (typeof S!=='undefined'?S.parallel:11.58);
+
+      // الافتتاح: أول سعر في اليوم، الإغلاق: آخر سعر
+      var todayKey=n.year+'-'+n.month+'-'+n.day;
+      var openKey='hasibatiOpen_'+todayKey;
+      var open=localStorage.getItem(openKey);
+      if(!open){ open=parallel; localStorage.setItem(openKey, open); }
+
+      // دوري على شريط الافتتاح / الإغلاق / آخر تحديث وعدّليه
+      var els=document.querySelectorAll('div, p, span');
+      els.forEach(function(el){
+        if(el.children.length===0) return;
+        var t=el.textContent||'';
+        if(t.indexOf('الافتتاح')>-1 && t.indexOf('الإغلاق')>-1){
+          el.innerHTML='الدولار - الافتتاح: '+open+' د.ل · الإغلاق: '+parallel+' د.ل | آخر تحديث: '+lastTxt;
+        }
+        if(el.id==='updateInfo' || el.id==='updateInfoTop'){
+          el.textContent='آخر تحديث: '+lastTxt;
+        }
+      });
+      // صححي اسم اليوم فوق جنب التاريخ
+      document.querySelectorAll('header *').forEach(function(el){
+        if(el.children.length===0 && /الجمعة|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس/.test(el.textContent)){
+          el.textContent=el.textContent.replace(/الجمعة|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس/, wd);
+        }
+      });
+      var ad=document.getElementById('autoDate'); if(ad) ad.textContent='التاريخ التلقائي: '+dateTxt;
+    }catch(e){}
+  }
+
+  // بعد كل حفظ، عدّلي الشريط طول
+  var oldSave=window.savePrices;
+  window.savePrices=function(){
+    if(oldSave) oldSave();
+    setTimeout(function(){
+      try{
+        var n=nowTripoli();
+        localStorage.setItem('hasibatiOpen_'+n.year+'-'+n.month+'-'+n.day, localStorage.getItem('hasibatiOpen_'+n.year+'-'+n.month+'-'+n.day) || (typeof S!=='undefined'?S.parallel:''));
+      }catch(e){}
+      fixTopBar();
+    }, 300);
+  };
+
+  setTimeout(fixTopBar, 500);
+  setInterval(fixTopBar, 1000);
+
+  // منع المتصفح يعبي الإيميل بروحه في شاشة الدخول
+  setTimeout(function(){
+    document.querySelectorAll('input[type="email"], input[id*="Email"], input[id*="email"]').forEach(function(el){
+      el.setAttribute('autocomplete','off');
+      el.setAttribute('autocapitalize','off');
+    });
+  }, 500);
+})();
+</script>
 </body>
 </html>

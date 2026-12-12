@@ -1663,5 +1663,32 @@ var _oldRun=window.run;
 [data-section="goldCalc"] .btns button{ flex:1 1 28% !important; min-width:0 !important; }
 [data-section="goldCalc"] .row{ display:flex !important; justify-content:space-between !important; }
 </style>
+<script>
+function fixGoldCalc(){
+  var c = document.querySelector('[data-section="goldCalc"]');
+  if(!c) return;
+  c.style.display = 'block';
+  c.style.overflow = 'hidden';
+  c.style.width = '100%';
+  c.querySelectorAll('.btns').forEach(function(b){
+    b.style.display = 'flex';
+    b.style.flexWrap = 'wrap';
+    b.style.gap = '8px';
+    b.style.width = '100%';
+  });
+  c.querySelectorAll('.btns button').forEach(function(b){
+    b.style.flex = '1 1 28%';
+    b.style.minWidth = '0';
+  });
+  c.querySelectorAll('.row').forEach(function(r){
+    r.style.display = 'flex';
+    r.style.justifyContent = 'space-between';
+    r.style.width = '100%';
+  });
+}
+setTimeout(fixGoldCalc, 500);
+setTimeout(fixGoldCalc, 1500);
+setTimeout(fixGoldCalc, 3000);
+</script>
 </body>
 </html>

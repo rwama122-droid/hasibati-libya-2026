@@ -1643,11 +1643,20 @@ var html='<h2>أسعار</h2>'
 +'<h3 style="color:#f6d365;font-size:15px">جديد عيار 21 إيطالي</h3>'+row('جديد عيار 21 إيطالي',g21+65)+workRow(65)+row('شراء مستعمل عيار 21 إيطالي',g21)
 +'<h3 style="color:#f6d365;font-size:15px">جديد عيار 24</h3>'+row('جديد عيار 24',g24)+row('شراء مستعمل عيار 24',g24)
 +'<div class="note" style="text-align:center">عيار 24 ذهب خام نقي - نسبة النقاء 99.9%</div>';
+var old=document.getElementById('goldBuyBox');
+if(old){old.innerHTML=html;return;}
 var cards=document.querySelectorAll('.card');
+var ounceCard=null,oldCard=null;
 for(var i=0;i<cards.length;i++){
 var h=cards[i].querySelector('h2');
-if(h&&h.textContent.indexOf('سعر الذهب الجديد')!==-1){cards[i].innerHTML=html;break;}
+if(!h) continue;
+if(h.textContent.indexOf('أونصة الذهب')!==-1) ounceCard=cards[i];
+if(h.textContent.indexOf('سعر الذهب الجديد')!==-1) oldCard=cards[i];
 }
+if(oldCard) oldCard.remove();
+var box=document.createElement('div');
+box.className='card';box.id='goldBuyBox';box.innerHTML=html;
+if(ounceCard&&ounceCard.parentNode) ounceCard.parentNode.insertBefore(box,ounceCard.nextSibling);
 }catch(e){}
 }
 renderGoldBuy();setTimeout(renderGoldBuy,300);setTimeout(renderGoldBuy,1000);setInterval(renderGoldBuy,2000);

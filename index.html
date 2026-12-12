@@ -2076,5 +2076,45 @@ else (document.getElementById('sections')||document.body).appendChild(box);
   setInterval(addCopyBtn,1500);
 })();
 </script>
+<script>
+(function(){
+  function addPasteBox(){
+    var head=document.querySelector('[data-section="admin"] h3');
+    if(!head || document.getElementById('pastePricesBox')) return;
+    var box=document.createElement('div');
+    box.style.cssText='border:2px dashed #f6d365;padding:10px;border-radius:10px;margin:10px 0;';
+    box.innerHTML='<h3 style="color:#f6d365;margin:0 0 8px">📋 لصق الأسعار - يعبّي الخانات بروحه</h3>'
+      +'<div class="note">الصقي الأسعار هكي بالترتيب، كل سعر في سطر أو مفصول بمسافة:<br>موازي - مركزي - أونصة - يورو - مصر - تونس - فضة شراء - فضة بيع - جنيه<br>مثال:<br>11.57<br>6.49<br>3731<br>1.085<br>4.60<br>3.20<br>660<br>620<br>1.34</div>'
+      +'<textarea id="pastePricesBox" rows="5" placeholder="الصقي الأسعار هني..."></textarea>'
+      +'<button id="pasteFillBtn" style="width:100%;margin-top:8px">تعبئة الخانات من اللصق</button>'
+      +'<button id="pasteFillSaveBtn" style="width:100%;margin-top:8px">تعبئة + حفظ وتحديث</button>'
+      +'<div id="pasteMsg" class="note"></div>';
+    head.parentNode.insertBefore(box, head.nextSibling);
+
+    function parse(){
+      var txt=document.getElementById('pastePricesBox').value||'';
+      // خذ الأرقام بس بالترتيب
+      var nums=(txt.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
+      var ids=['aParallel','aCentral','aOunce','aEuro','aEgypt','aTun','aSilverBuy','aSilverSell','aPound'];
+      var names=['موازي','مركزي','أونصة','يورو','مصر','تونس','فضة شراء','فضة بيع','جنيه'];
+      var filled=0;
+      for(var i=0;i<ids.length && i<nums.length;i++){
+        var el=document.getElementById(ids[i]);
+        if(el && isFinite(nums[i])){ el.value=nums[i]; filled++; }
+      }
+      var m=document.getElementById('pasteMsg');
+      if(filled===0){ if(m) m.textContent='ما لقيتش أرقام - الصقي الأسعار زي المثال'; return false; }
+      if(m) m.textContent='تم تعبئة '+filled+' خانات: '+nums.slice(0,filled).join(' - ');
+      return true;
+    }
+    document.getElementById('pasteFillBtn').onclick=function(){ parse(); };
+    document.getElementById('pasteFillSaveBtn').onclick=function(){
+      if(parse() && typeof savePrices==='function') setTimeout(savePrices,200);
+    };
+  }
+  setTimeout(addPasteBox,500);
+  setInterval(addPasteBox,1500);
+})();
+</script>
 </body>
 </html>

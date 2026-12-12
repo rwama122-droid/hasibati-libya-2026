@@ -500,17 +500,17 @@ let gn='';[24,21,18].forEach(k=>{gn+='<div class="row">
 <span>100 جرام</span>
 <b>'+fmt(sale(k)*100)+'</b>
 </div>'});var _gn=document.getElementById('goldNew');if(_gn)_gn.innerHTML=gn;
-let gu='';[24,21,18].forEach(k=>{let buy=gram(k)*0.96;gu+='<div class="row">
+let gu='';[24,21,18].forEach(k=>{let buy=gram(k);gu+='<div class="row">
 <span>عيار '+k+' شراء المستعمل</span>
 <b>'+fmt(buy)+'</b>
 </div>
 <div class="row">
 <span>بيع المحل</span>
-<b>'+fmt(buy-6)+'</b>
+<b>'+fmt(buy)+'</b>
 </div>'});var _gu=document.getElementById('goldUsed');if(_gu)_gu.innerHTML=gu;
+                                
                                  try{calcGold();}catch(e){} try{calcRev();}catch(e){} try{calcSilver();}catch(e){} try{buildManager();}catch(e){} try{if(typeof proInitDrag==='function')proInitDrag();}catch(e){}
-}
-function priceFor(k,t){if(t==='new')return sale(k);if(t==='buy')return gram(k)*0.96;return gram(k)*0.96-6}
+(k,t){if(t==='new')return sale(k);if(t==='buy')return gram(k);return gram(k)}                            
 function toNum(v){if(v==null)return 0;var s=String(v).trim();var m={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','،':'.',',':''};s=s.replace(/[٠-٩۰-۹،,]/g,function(c){return m[c]!==undefined?m[c]:c;});s=s.replace(/[^0-9.\-]/g,'');var n=parseFloat(s);return isNaN(n)?0:n;}
 function calcGold(){var _gw=document.getElementById('goldW');let w=_gw?toNum(_gw.value):0;let p=priceFor(karat,gtype);setTxt('calcGram',fmt(p));setTxt('calcTotalLabel','الإجمالي ('+w+' جرام)');setTxt('calcTotal',fmt(p*w));setTxt('calc10',fmt(p*10));}
 function calcRev(){var _ra=document.getElementById('revAmt');let a=_ra?toNum(_ra.value):0;let p=sale(rkarat);setTxt('revOut','(عيار '+rkarat+' جديد) '+ (a/p).toFixed(3)+' جرام');var _rr=document.getElementById('revRows');if(_rr)_rr.innerHTML=[5,10,20].map(x=>'<div class="row">
@@ -1409,7 +1409,7 @@ if(location.hash.includes('admin')) v3showAdmin();
   function fmt(n){try{return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}catch(e){return String(n);}}
   function prices(){var d={parallel:11.53,central:6.52,ounce:3795,silverBuy:660,silverSell:620};try{var sp=JSON.parse(localStorage.getItem('hasibatiPrices')||'null');if(sp){if(sp.parallel)d.parallel=toNum(sp.parallel);if(sp.ounce)d.ounce=toNum(sp.ounce);if(sp.silverBuy)d.silverBuy=toNum(sp.silverBuy);if(sp.silverSell)d.silverSell=toNum(sp.silverSell);}}catch(e){}var pv=toNum(txt('vParallel'));if(pv>0)d.parallel=pv;var ov=toNum(txt('vOunce'));if(ov>0)d.ounce=ov;return d;}
   function onVal(attr,def){var b=document.querySelector('button['+attr+'].on');if(b)return b.getAttribute(attr);return def;}
-  function run(){try{var P=prices();var work={24:45,21:65,18:85};var gram=function(k){return P.ounce/31.1035*P.parallel*k/24;};var sale=function(k){return gram(k)+(work[k]||65);};var priceFor=function(k,ty){if(ty==='new')return sale(k);if(ty==='buy')return gram(k)*0.96;return gram(k)*0.96-6;};var w=toNum(document.getElementById('gold
+  function run(){try{var P=prices();var work={24:0,21:30,18:25};var gram=function(k){return P.ounce/31.1035*P.parallel*k/24;};var sale=function(k){return gram(k)+(work[k]||65);};var priceFor=function(k,ty){if(ty==='new')return sale(k);if(ty==='buy')return gram(k);return gram(k);};var w=toNum(document.getElementById('gold
   document.addEventListener('input',function(e){if(e.target&&['goldW','revAmt','silverW'].indexOf(e.target.id)>=0)run();});
   document.addEventListener('change',function(e){if(e.target&&['goldW','revAmt','silverW'].indexOf(e.target.id)>=0)run();});
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button[data-karat],button[data-gtype],button[data-rkarat]'):null;if(b)setTimeout(run,30);});

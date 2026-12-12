@@ -2118,31 +2118,29 @@ else (document.getElementById('sections')||document.body).appendChild(box);
 </script>
 
 <script>
-(function()
-   var wd=new Intl.DateTimeFormat('ar',{timeZone:'Africa/Tripoli',weekday:'long'}).format(new Date());
-  function fixDay(){
+(function(){
+  function fixTopDay(){
     try{
-      // تاريخ طرابلس الصح
-      var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Tripoli',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
-      var y=+parts.find(p=>p.type==='year').value, m=+parts.find(p=>p.type==='month').value, d=+parts.find(p=>p.type==='day').value;
-      
-      // صححي أي عنصر فيه اسم يوم غلط جنب التاريخ
-      document.querySelectorAll('header *, .datetime-frozen *, body > div:first-child *').forEach(function(el){
-        if(el.children.length===0 && /الجمعة|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس/.test(el.textContent)){
-          // غيري اسم اليوم بس، وخلي باقي النص
-          el.textContent=el.textContent.replace(/الجمعة|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس/, wd);
+      var wd=new Intl.DateTimeFormat('ar',{timeZone:'Africa/Tripoli',weekday:'long'}).format(new Date());
+      // دوري في كل الصفحة، مش في الهيدر بس
+      document.querySelectorAll('span,div,p,small,b').forEach(function(el){
+        if(el.children.length!==0) return; // ورقة صغيرة بس
+        var t=(el.textContent||'').trim();
+        if(t!=='الجمعة' && t!=='السبت' && t!=='الأحد' && t!=='الاثنين' && t!=='الثلاثاء' && t!=='الأربعاء' && t!=='الخميس') return;
+        var parent=(el.parentElement||{}).textContent||'';
+        var grand=(el.parentElement&&el.parentElement.parentElement)?el.parentElement.parentElement.textContent||'':'';
+        // ما تمسش شريط آخر تحديث 11/12 - هذا لازم يقعد جمعة
+        if(parent.indexOf('آخر تحديث')>-1 || parent.indexOf('11 ديسمبر')>-1 || parent.indexOf('11/12')>-1) return;
+        // غير اللي جنب تاريخ اليوم 12/12 بس
+        if(parent.indexOf('2026/12/12')>-1 || parent.indexOf('12/12')>-1 || grand.indexOf('2026/12/12')>-1){
+          if(t!==wd) el.textContent=wd;
         }
       });
-      var ad=document.getElementById('autoDate');
-      if(ad && ad.textContent.indexOf(wd)===-1){
-        ad.textContent='التاريخ التلقائي: '+wd+' '+d+'/'+m+'/'+y;
-      }
     }catch(e){}
   }
-  setTimeout(fixDay,500);
-  setInterval(fixDay,1000);
+  setTimeout(fixTopDay,600);
+  setInterval(fixTopDay,1000);
 })();
 </script>
-
 </body>
 </html>

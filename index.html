@@ -1944,5 +1944,33 @@ else (document.getElementById('sections')||document.body).appendChild(box);
   setInterval(movePound,1000);
 })();
 </script>
+<script>
+(function(){
+  var HASH='32d3384e6aa6514db7725f62f406f5fca3a77f88b7542dfaddb41af43fbe418b';
+  function hideAdmin(){
+    var a=document.querySelector('[data-section="admin"]');
+    if(a) a.style.display='none';
+  }
+  function showAdmin(){
+    var a=document.querySelector('[data-section="admin"]');
+    if(a) a.style.display='';
+  }
+  async function check(){
+    hideAdmin();
+    var frag=(location.hash||'').replace('#','');
+    if(!frag) return;
+    try{
+      var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(frag));
+      var hex=[...new Uint8Array(buf)].map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+      if(hex===HASH){ showAdmin(); sessionStorage.setItem('h_open','1'); }
+      else if(sessionStorage.getItem('h_open')==='1'){ showAdmin(); }
+    }catch(e){}
+  }
+  if(sessionStorage.getItem('h_open')==='1') setTimeout(showAdmin,300);
+  setTimeout(check,300);
+  setInterval(check,1000);
+  window.addEventListener('hashchange',check);
+})();
+</script>
 </body>
 </html>

@@ -1874,11 +1874,12 @@ setTimeout(fixGoldCalc, 3000);
   function row(t,v){return '<div class="row"><span>'+t+'</span><b>'+v+'</b></div>';}
   function makeBox(){
     if(document.querySelector('[data-section="goldBuy"]'))return;
-    var parent=document.getElementById('sections')||document.body;
+    var ounceCard=document.querySelector('[data-section="ounce"]');
     var box=document.createElement('div');
     box.className='card'; box.setAttribute('data-section','goldBuy');
     box.innerHTML='<h2>أسعار / شراء الذهب</h2><div class="note">قانون المشير — جديد = كسر + مصنعية | مستعمل = الكسر بالضبط بدون مصنعية</div><div id="goldBuy"></div><div class="note">عيار 24 ذهب صافي خام، نقاوة 99.9%</div>';
-    parent.appendChild(box);
+    if(ounceCard) ounceCard.parentNode.insertBefore(box,ounceCard.nextSibling);
+else (document.getElementById('sections')||document.body).appendChild(box);
   }
   function render(){
     makeBox();

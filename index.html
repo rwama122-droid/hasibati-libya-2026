@@ -2125,7 +2125,7 @@ else (document.getElementById('sections')||document.body).appendChild(box);
       // تاريخ طرابلس الصح
       var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Tripoli',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
       var y=+parts.find(p=>p.type==='year').value, m=+parts.find(p=>p.type==='month').value, d=+parts.find(p=>p.type==='day').value;
-      var wd=days[new Date(y, m-1, d).getDay()]; // 12/12/2026 = السبت
+      
       // صححي أي عنصر فيه اسم يوم غلط جنب التاريخ
       document.querySelectorAll('header *, .datetime-frozen *, body > div:first-child *').forEach(function(el){
         if(el.children.length===0 && /الجمعة|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس/.test(el.textContent)){

@@ -1624,5 +1624,34 @@ box.innerHTML='<div style="text-align:right;color:#E8C15A;font-size:22px;font-we
 chartLive();setInterval(chartLive,2000);
 })();
 </script>
+<script>
+function renderGoldBuy(){
+try{
+var P=prices();
+if(!P||!P.parallel||!P.ounce) return;
+var g24=P.ounce/31.1035*P.parallel;
+var g21=g24*21/24;
+var g18=g24*18/24;
+function row(t,v){return '<div class="row"><span>'+t+'</span><b>'+fmt(v)+'</b></div>';}
+function workRow(v){return '<div class="row"><span>المصنعية</span><b>'+fmt(v)+'</b></div>';}
+var html='<h2>أسعار</h2>'
++'<div class="note" style="text-align:center;font-size:15px;color:#f6d365;font-weight:800">شراء الذهب</div>'
++'<div class="note" style="text-align:center">قانون سوق المشير: الجديد = الكسر + المصنعية | المستعمل = الكسر بالضبط بدون مصنعية<br>الكسر = أونصة / 31.1035 × موازي</div>'
++'<h3 style="color:#f6d365;font-size:15px">جديد عيار 18 محلي</h3>'+row('جديد عيار 18 محلي',g18+25)+workRow(25)+row('شراء مستعمل عيار 18 محلي',g18)
++'<h3 style="color:#f6d365;font-size:15px">جديد عيار 18 إيطالي</h3>'+row('جديد عيار 18 إيطالي',g18+55)+workRow(55)+row('شراء مستعمل عيار 18 إيطالي',g18)
++'<h3 style="color:#f6d365;font-size:15px">جديد عيار 21 محلي</h3>'+row('جديد عيار 21 محلي',g21+30)+workRow(30)+row('شراء مستعمل عيار 21 محلي',g21)
++'<h3 style="color:#f6d365;font-size:15px">جديد عيار 21 إيطالي</h3>'+row('جديد عيار 21 إيطالي',g21+65)+workRow(65)+row('شراء مستعمل عيار 21 إيطالي',g21)
++'<h3 style="color:#f6d365;font-size:15px">جديد عيار 24</h3>'+row('جديد عيار 24',g24)+row('شراء مستعمل عيار 24',g24)
++'<div class="note" style="text-align:center">عيار 24 ذهب خام نقي - نسبة النقاء 99.9%</div>';
+var cards=document.querySelectorAll('.card');
+for(var i=0;i<cards.length;i++){
+var h=cards[i].querySelector('h2');
+if(h&&h.textContent.indexOf('سعر الذهب الجديد')!==-1){cards[i].innerHTML=html;break;}
+}
+}catch(e){}
+}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(renderGoldBuy,300);setTimeout(renderGoldBuy,1000);});
+var _oldRun=window.run;
+</script>
 </body>
 </html>

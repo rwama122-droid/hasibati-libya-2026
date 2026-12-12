@@ -2028,5 +2028,53 @@ else (document.getElementById('sections')||document.body).appendChild(box);
   };
 })();
 </script>
+<script>
+(function(){
+  // وقف تعارك الإخفاء مع الإدارة
+  setInterval(function(){
+    if(sessionStorage.getItem('h_open')==='1'){
+      var card=document.querySelector('[data-section="admin"]');
+      if(card) card.style.display='';
+    }
+  },800);
+
+  function getNum(id){var el=document.getElementById(id); return el?parseFloat(el.value):NaN;}
+  window.savePrices=function(){
+    var v={parallel:getNum('aParallel'),central:getNum('aCentral'),ounce:getNum('aOunce'),euro:getNum('aEuro'),egypt:getNum('aEgypt'),tun:getNum('aTun'),silverBuy:getNum('aSilverBuy'),silverSell:getNum('aSilverSell'),pound:getNum('aPound')};
+    for(var k in v){ if(!isFinite(v[k])||v[k]<=0){ alert('خانة '+k+' فيها رقم غلط - راجعيها'); return; } }
+    if(v.parallel<v.central){ alert('الموازي لازم أكبر من المركزي'); return; }
+    if(v.silverBuy<=v.silverSell){ alert('فضة شراء لازم أكبر من فضة بيع'); return; }
+    // حفظ
+    try{
+      if(typeof S!=='undefined'){ for(var k in v) S[k]=v[k]; }
+      localStorage.setItem('hasibatiPrices',JSON.stringify(v));
+      var now=new Date();
+      var txt='آخر تحديث: '+now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()+' '+now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+      localStorage.setItem('hasibatiUpdate',txt);
+      var u1=document.getElementById('updateInfo'); if(u1) u1.textContent=txt;
+      var u2=document.getElementById('updateInfoTop'); if(u2) u2.textContent=txt;
+    }catch(e){}
+    try{ if(typeof render==='function') render(); }catch(e){}
+    alert('تم الحفظ والتحديث ✅ - موازي '+v.parallel+' - مركزي '+v.central+' - أونصة '+v.ounce);
+  };
+
+  // زر النسخ - نضيفه جنب زر الحفظ لو مش موجود
+  function addCopyBtn(){
+    var saveBtn=document.querySelector('button[onclick="savePrices()"]');
+    if(!saveBtn || document.getElementById('copyPricesBtn')) return;
+    var b=document.createElement('button');
+    b.id='copyPricesBtn'; b.textContent='📋 نسخ الأسعار';
+    b.style.marginTop='8px'; b.style.width='100%';
+    b.onclick=function(){
+      var txt='موازي: '+getNum('aParallel')+' | مركزي: '+getNum('aCentral')+' | أونصة: '+getNum('aOunce')+' | يورو: '+getNum('aEuro')+' | مصر: '+getNum('aEgypt')+' | تونس: '+getNum('aTun')+' | فضة شراء: '+getNum('aSilverBuy')+' | فضة بيع: '+getNum('aSilverSell')+' | جنيه: '+getNum('aPound');
+      if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){alert('تم النسخ ✅\n'+txt);});
+      else { prompt('انسخي الأسعار:',txt); }
+    };
+    saveBtn.parentNode.insertBefore(b, saveBtn.nextSibling);
+  }
+  setTimeout(addCopyBtn,500);
+  setInterval(addCopyBtn,1500);
+})();
+</script>
 </body>
 </html>

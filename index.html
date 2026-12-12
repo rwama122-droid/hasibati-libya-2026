@@ -509,7 +509,7 @@ function calcRev(){var _ra=document.getElementById('revAmt');let a=_ra?toNum(_ra
 <span>'+x+' جرام</span>
 <b>'+fmt(p*x)+' د.ل</b>
 </div>').join('')}
-function calcSilver(){var _sw=document.getElementById('silverW');let w=_sw?toNum(_sw.value):0;setTxt('silverBuyOut',fmt(w*S.silverBuy/31.1035)+' د.ل');setTxt('silverSellOut',fmt(w*S.silverSell/31.1035)+' د.ل');}
+
 document.addEventListener('click',e=>{let b=e.target.closest('button[data-karat]');
 if(b){karat=+b.dataset.karat;
 document.querySelectorAll('[data-karat]').forEach(x=>x.classList.toggle('on',x===b));

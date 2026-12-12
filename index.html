@@ -1902,5 +1902,36 @@ else (document.getElementById('sections')||document.body).appendChild(box);
   setTimeout(render,400);
 })();
 </script>
+<script>
+(function(){
+  function num(x){x=parseFloat(String(x==null?'':x).replace(/[^0-9.\-]/g,''));return isNaN(x)?0:x;}
+  function q(card,id){return card?card.querySelector('#'+id):null;}
+  function ensureDin(card){
+    if(card.querySelector('#silverDin'))return;
+    var d=document.createElement('div');
+    d.innerHTML='<div class="note">الحسبة بالدينار</div><label>المبلغ بالدينار</label><input id="silverDin" type="number" value="100"><div class="row"><span>سعر غرام واحد - شراء (أنت تشري)</span><b id="silverGramBuyOne">-</b></div><div class="row"><span>سعر غرام واحد - بيع (أنت تبيع)</span><b id="silverGramSellOne">-</b></div><div class="row"><span>شراء بالدينار (كم غرام تاخذ)</span><b id="silverDinBuyOut">-</b></div><div class="row"><span>بيع بالدينار (كم غرام تعطي)</span><b id="silverDinSellOut">-</b></div>';
+    card.appendChild(d);
+  }
+  function updateSilver(){
+    var buyEl=document.getElementById('vSilverGramBuy'), sellEl=document.getElementById('vSilverGramSell');
+    var buyGram=buyEl?num(buyEl.textContent)||(660/31.1035):(660/31.1035);
+    var sellGram=sellEl?num(sellEl.textContent)||(620/31.1035):(620/31.1035);
+    document.querySelectorAll('[data-section="silverCalc"]').forEach(function(c){
+      ensureDin(c);
+      var wEl=q(c,'silverW'); var w=wEl?num(wEl.value)||0:0;
+      var b=q(c,'silverBuyOut'); if(b)b.textContent=(w*buyGram).toFixed(2)+' د.ل';
+      var s=q(c,'silverSellOut'); if(s)s.textContent=(w*sellGram).toFixed(2)+' د.ل';
+      var g1=q(c,'silverGramBuyOne'); if(g1)g1.textContent=buyGram.toFixed(2)+' د.ل';
+      var g2=q(c,'silverGramSellOne'); if(g2)g2.textContent=sellGram.toFixed(2)+' د.ل';
+      var dEl=q(c,'silverDin'); var d=dEl?num(dEl.value)||0:0;
+      var db=q(c,'silverDinBuyOut'); if(db)db.textContent=(buyGram?d/buyGram:0).toFixed(2)+' غرام';
+      var ds=q(c,'silverDinSellOut'); if(ds)ds.textContent=(sellGram?d/sellGram:0).toFixed(2)+' غرام';
+    });
+  }
+  document.addEventListener('input',function(e){if(e.target&&(e.target.id==='silverW'||e.target.id==='silverDin'))updateSilver();});
+  setInterval(updateSilver,700);
+  setTimeout(updateSilver,400);
+})();
+</script>
 </body>
 </html>

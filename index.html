@@ -1866,5 +1866,40 @@ setTimeout(fixGoldCalc, 3000);
   setTimeout(updateAll,400);
 })();
 </script>
+<script>
+(function(){
+  var WORK={18:{local:25,italian:55},21:{local:30,italian:65},24:{local:0,italian:0}};
+  function num(x){x=parseFloat(String(x==null?'':x).replace(/[^0-9.\-]/g,''));return isNaN(x)?0:x;}
+  function fmt(x){return x.toFixed(2)+' د.ل';}
+  function row(t,v){return '<div class="row"><span>'+t+'</span><b>'+v+'</b></div>';}
+  function makeBox(){
+    if(document.querySelector('[data-section="goldBuy"]'))return;
+    var parent=document.getElementById('sections')||document.body;
+    var box=document.createElement('div');
+    box.className='card'; box.setAttribute('data-section','goldBuy');
+    box.innerHTML='<h2>أسعار / شراء الذهب</h2><div class="note">قانون المشير — جديد = كسر + مصنعية | مستعمل = الكسر بالضبط بدون مصنعية</div><div id="goldBuy"></div><div class="note">عيار 24 ذهب صافي خام، نقاوة 99.9%</div>';
+    parent.appendChild(box);
+  }
+  function render(){
+    makeBox();
+    var el=document.getElementById('goldBuy'); if(!el)return;
+    var oEl=document.getElementById('vOunce'), pEl=document.getElementById('vParallel');
+    var ounce=oEl?num(oEl.textContent)||3731:3731;
+    var par=pEl?num(pEl.textContent)||11.57:11.57;
+    var g24=ounce/31.1035*par;
+    var g21=g24*21/24, g18=g24*18/24;
+    var h='';
+    h+='<h3>جديد 18 محلي</h3>'+row('كسر 18',fmt(g18))+row('مصنعية',fmt(WORK[18].local))+row('سعر البيع (أنت تشري)',fmt(g18+WORK[18].local))+row('مستعمل شراء',fmt(g18));
+    h+='<h3>جديد 18 إيطالي</h3>'+row('كسر 18',fmt(g18))+row('مصنعية',fmt(WORK[18].italian))+row('سعر البيع (أنت تشري)',fmt(g18+WORK[18].italian))+row('مستعمل شراء',fmt(g18));
+    h+='<h3>جديد 21 محلي</h3>'+row('كسر 21',fmt(g21))+row('مصنعية',fmt(WORK[21].local))+row('سعر البيع (أنت تشري)',fmt(g21+WORK[21].local))+row('مستعمل شراء',fmt(g21));
+    h+='<h3>جديد 21 إيطالي</h3>'+row('كسر 21',fmt(g21))+row('مصنعية',fmt(WORK[21].italian))+row('سعر البيع (أنت تشري)',fmt(g21+WORK[21].italian))+row('مستعمل شراء',fmt(g21));
+    h+='<h3>جديد 24</h3>'+row('كسر 24',fmt(g24))+row('مصنعية',fmt(0))+row('سعر البيع (أنت تشري)',fmt(g24))+row('مستعمل شراء',fmt(g24));
+    h+='<h3>بيع (أنت تبيع للمحل)</h3>'+row('بيع 18 محلي (أنت تبيع)',fmt(g18))+row('بيع 18 إيطالي',fmt(g18))+row('بيع 21 محلي (أنت تبيع)',fmt(g21))+row('بيع 21 إيطالي',fmt(g21))+row('بيع 24 (أنت تبيع)',fmt(g24));
+    el.innerHTML=h;
+  }
+  setInterval(render,1000);
+  setTimeout(render,400);
+})();
+</script>
 </body>
 </html>

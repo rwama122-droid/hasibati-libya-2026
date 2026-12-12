@@ -2174,5 +2174,31 @@ else (document.getElementById('sections')||document.body).appendChild(box);
   }, 500);
 })();
 </script>
+<script>
+(function(){
+  var days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  function fixDay(){
+    try{
+      // تاريخ طرابلس الصح
+      var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Tripoli',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+      var y=+parts.find(p=>p.type==='year').value, m=+parts.find(p=>p.type==='month').value, d=+parts.find(p=>p.type==='day').value;
+      var wd=days[new Date(y, m-1, d).getDay()]; // 12/12/2026 = السبت
+      // صححي أي عنصر فيه اسم يوم غلط جنب التاريخ
+      document.querySelectorAll('header *, .datetime-frozen *, body > div:first-child *').forEach(function(el){
+        if(el.children.length===0 && /الجمعة|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس/.test(el.textContent)){
+          // غيري اسم اليوم بس، وخلي باقي النص
+          el.textContent=el.textContent.replace(/الجمعة|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس/, wd);
+        }
+      });
+      var ad=document.getElementById('autoDate');
+      if(ad && ad.textContent.indexOf(wd)===-1){
+        ad.textContent='التاريخ التلقائي: '+wd+' '+d+'/'+m+'/'+y;
+      }
+    }catch(e){}
+  }
+  setTimeout(fixDay,500);
+  setInterval(fixDay,1000);
+})();
+</script>
 </body>
 </html>

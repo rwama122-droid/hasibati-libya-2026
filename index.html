@@ -216,20 +216,7 @@ function getSupabase(){ return null; }
 </div>
 <div class="note">الشراء = أنت تشري من المحل (تدفع الأعلى). البيع = أنت تبيع للمحل (تقبض الأقل).</div>
 </div>
-<div class="card" data-section="goldNew">
-<h2>سعر الذهب الجديد</h2>
-<div style="color:#f6d365;font-size:12px;margin:-6px 0 10px">(سعر الكسر قبل المصنعية + المصنعية = سعر البيع النهائي)</div>
-<div id="goldNew">
-</div>
-<div class="note">كسر للجرام = أونصة / 31.1035 × موازي. باقي العيارات = 24 × العيار/24. البيع = كسر + مصنعية.</div>
-</div>
-<div class="card" data-section="goldUsed">
-<h2>الذهب المستعمل</h2>
-<div class="note">مستعمل = جديد × 0.96 بدون مصنعية</div>
-<div id="goldUsed">
-</div>
-</div>
-<div class="card" data-section="goldCalc">
+
 <h2>حاسبة الذهب</h2>
 <label>الوزن بالجرام</label>
 <input id="goldW" type="number" value="5">
@@ -239,11 +226,7 @@ function getSupabase(){ return null; }
 <button type="button" data-karat="21" class="on">عيار 21</button>
 <button type="button" data-karat="18">عيار 18</button>
 
-<div class="row">
-<span>سعر الجرام</span>
-<b id="calcGram">-</b>
-</div>
-<div class="row">
+
 <span id="calcTotalLabel">الإجمالي (5 جرام)</span>
 <b id="calcTotal">-</b>
 </div>

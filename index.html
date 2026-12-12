@@ -1972,5 +1972,61 @@ else (document.getElementById('sections')||document.body).appendChild(box);
   window.addEventListener('hashchange',check);
 })();
 </script>
+<script>
+(function(){
+  function msg(t){var m=document.getElementById('loginMsg'); if(m)m.textContent=t;}
+  function strong(p){return p.length>=8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p);}
+  function h2(s){var h=2166136261; for(var r=0;r<200;r++){for(var i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,16777619);} h^=r;} return 'hs'+(h>>>0).toString(36);}
+  function code(){var c='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; var s=''; for(var i=0;i<8;i++) s+=c[Math.floor(Math.random()*c.length)]; return s;}
+  window.firstSave=async function(){
+    var btn=document.querySelector('button[onclick="firstSave()"]');
+    if(btn){btn.disabled=true; btn.textContent='جار الحفظ... ثواني';}
+    try{
+      var e=(document.getElementById('loginEmail').value||'').trim();
+      var r=(document.getElementById('recoveryEmail').value||'').trim();
+      var p1=document.getElementById('pass1').value||'';
+      var p2=document.getElementById('pass2').value||'';
+      if(!e||!r||!p1){msg('أكملي كل الخانات: إيميل + بريد استرجاع + كلمة سر'); return;}
+      if(p1!==p2){msg('كلمتا السر مش متطابقتين'); return;}
+      if(!strong(p1)){msg('كلمة السر لازم 8 أحرف على الأقل، فيها حرف ورقم'); return;}
+      if(localStorage.getItem('adminHash')){
+        if(!confirm('في حساب قديم في هذا المتصفح. تبي تمسحيه وتسجلي حساب جديد؟')) return;
+      }
+      var salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+      var codes=[]; var hashed=[];
+      for(var i=0;i<10;i++){var c=code(); codes.push(c); hashed.push(h2(c+'|'+salt));}
+      localStorage.setItem('adminEmail',e);
+      localStorage.setItem('recoveryEmail',r);
+      localStorage.setItem('adminSalt',salt);
+      localStorage.setItem('adminHash',h2(e+'|'+p1+'|hasibati-salt-2026'));
+      localStorage.setItem('adminPassVer','fast-h2');
+      localStorage.setItem('adminRecoveryHashes',JSON.stringify(hashed));
+      localStorage.removeItem('adminRecoveryHash');
+      // افتحي الإدارة ووقفي الإخفاء
+      sessionStorage.setItem('h_open','1');
+      var card=document.querySelector('[data-section="admin"]'); if(card) card.style.display='';
+      var list=document.getElementById('recoveryCodesList'); if(list) list.textContent=codes.join('\n');
+      var box=document.getElementById('recoveryCodesBox'); if(box) box.classList.remove('hide');
+      msg('تم الحفظ - احفظي الـ 10 رموز اللي فوق في ورقة آمنة');
+      document.getElementById('firstSetup').classList.add('hide');
+      document.getElementById('normalLogin').classList.remove('hide');
+      alert('تم التسجيل بنجاح - احفظي الرموز الـ 10 قبل ما تطلعي');
+    }catch(err){ msg('صار خطأ: '+err.message); }
+    finally{ if(btn){btn.disabled=false; btn.textContent='حفظ وتسجيل';} }
+  };
+  // خلي دخولك بعد التسجيل يخدم بالبصمة السريعة
+  window.doLogin=async function(){
+    var e=(document.getElementById('loginEmail').value||'').trim();
+    var p=document.getElementById('loginPass').value||'';
+    var saved=localStorage.getItem('adminEmail')||'';
+    var savedH=localStorage.getItem('adminHash')||'';
+    if(e===saved && h2(e+'|'+p+'|hasibati-salt-2026')===savedH){
+      document.getElementById('loginBox').classList.add('hide');
+      document.getElementById('adminBox').classList.remove('hide');
+      msg('تم الدخول بنجاح');
+    } else { msg('البريد أو كلمة المرور غير صحيحة'); }
+  };
+})();
+</script>
 </body>
 </html>

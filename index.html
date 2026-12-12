@@ -2162,5 +2162,17 @@ else (document.getElementById('sections')||document.body).appendChild(box);
   }, 500);
 })();
 </script>
+<script>
+(function(){
+  setTimeout(function(){
+    document.querySelectorAll('#adminBox input, [data-section="admin"] input').forEach(function(el){
+      el.setAttribute('autocomplete','off');
+      if(el.type==='email' || el.placeholder.indexOf('@')>-1){
+        el.value='';
+      }
+    });
+  }, 500);
+})();
+</script>
 </body>
 </html>

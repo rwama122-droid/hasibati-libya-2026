@@ -2121,5 +2121,90 @@ setTimeout(fixGoldCalc, 3000);
   setInterval(fixHeader,1000);
 })();
 </script>
+<script>
+(function(){
+  function num(x){ x=parseFloat(String(x==null?'':x).replace(/[^0-9.\-]/g,'')); return isNaN(x)?0:x; }
+  function fmt(n){ return n.toFixed(2)+' د.ل'; }
+  var WORK={18:{local:25,italian:55},21:{local:30,italian:65},24:{local:0,italian:0}};
+
+  function live(){
+    var p=document.getElementById('vParallel');
+    var par=p?num(p.textContent):0; if(!(par>0)) par=11.58;
+    var o=document.getElementById('vOunce');
+    var ounce=o?num(o.textContent):0; if(!(ounce>0)) ounce=3795;
+    return {par:par, ounce:ounce};
+  }
+  function priceFor(k,ty,org){
+    var L=live();
+    var gram=L.ounce/31.1035*L.par*k/24;
+    var work=(ty==='new'&&k!==24)?(WORK[k]&&WORK[k][org]||0):0;
+    return gram+work;
+  }
+  function setByLabel(box,label,value){
+    var ok=false;
+    box.querySelectorAll('span,div,p,b').forEach(function(el){
+      if(el.children.length>0) return;
+      if((el.textContent||'').trim()!==label) return;
+      var row=el.parentElement; if(!row) return;
+      row.querySelectorAll('b,span,strong').forEach(function(v){
+        if(v!==el && (v.textContent.trim()==='-' || v.textContent.indexOf('د.ل')>-1 || v.textContent.trim()==='')){
+          v.textContent=value; ok=true;
+        }
+      });
+    });
+    return ok;
+  }
+
+  function recalc(box){
+    var kBtn=box.querySelector('button[data-karat].on');
+    var tBtn=box.querySelector('button[data-gtype].on');
+    var oBtn=box.querySelector('button[data-origin].on');
+    var k=kBtn?num(kBtn.getAttribute('data-karat')):21;
+    var ty=tBtn?tBtn.getAttribute('data-gtype'):'new';
+    var org=oBtn?oBtn.getAttribute('data-origin'):'local';
+    var price=priceFor(k,ty,org);
+    var wEl=box.querySelector('#goldW');
+    var w=wEl?num(wEl.value):5; if(!(w>0)) w=5;
+    // حاسبة الوزن
+    var cg=box.querySelector('#calcGram'); if(cg) cg.textContent=fmt(price);
+    setByLabel(box,'سعر الجرام',fmt(price));
+    var ct=box.querySelector('#calcTotal'); if(ct) ct.textContent=fmt(price*w);
+    setByLabel(box,'الإجمالي',fmt(price*w));
+    setByLabel(box,'الإجمالي ('+w+' جرام)',fmt(price*w));
+    var c10=box.querySelector('#calc10'); if(c10) c10.textContent=fmt(price*10);
+    setByLabel(box,'10 جرام',fmt(price*10));
+    // الحاسبة العكسية - بنفس العيار والمنشأ اللي اخترتيهم
+    var amtEl=box.querySelector('#revAmt');
+    var amt=amtEl?num(amtEl.value):0;
+    if(amt>0){
+      var txt=(amt/price).toFixed(2)+' جرام';
+      var out=box.querySelector('#revOut'); if(out) out.textContent=txt;
+      setByLabel(box,'ستحصل على',txt);
+    }
+  }
+
+  document.querySelectorAll('[data-section="goldCalc"]').forEach(function(box){
+    if(box.getAttribute('data-gold-fixed')) return;
+    box.setAttribute('data-gold-fixed','1');
+
+    // 1) النوع = جديد / مستعمل بس
+    box.querySelectorAll('.btns').forEach(function(b){
+      var btns=b.querySelectorAll('button[data-gtype]');
+      if(!btns.length) return;
+      var n=false,u=false;
+      btns.forEach(function(btn){
+        var t=(btn.textContent||'').trim();
+        if(t.indexOf('جديد')>-1){ if(n){btn.remove();return;} n=true; btn.setAttribute('data-gtype','new'); btn.textContent='جديد'; }
+        else if(t.indexOf('مستعمل')>-1){ if(u){btn.remove();return;} u=true; btn.setAttribute('data-gtype','used'); btn.textContent='مستعمل'; }
+        else btn.remove();
+      });
+    });
+
+    // 2) العكسية: لو ما فيهاش محلي / إيطالي - ننسخهم لها
+    var revTitle=null;
+    box.querySelectorAll('*').forEach(function(d){
+      if(!revTitle && (d.textContent||'').trim()==='المبلغ بالدينار الليبي') revTitle=d;
+    });
+    if(rev
 </body>
 </html>

@@ -2127,6 +2127,16 @@ setTimeout(fixGoldCalc, 3000);
   function fmt(n){ return n.toFixed(2)+' د.ل'; }
   var WORK={18:{local:25,italian:55},21:{local:30,italian:65},24:{local:0,italian:0}};
 
+  // نلقى بوكس الحاسبة بعنوانها - مش بالوسم
+  function findGoldBox(){
+    var found=null;
+    document.querySelectorAll('div,section').forEach(function(d){
+      if(found) return;
+      var h=d.querySelector('h2,h3');
+      if(h && (h.textContent||'').indexOf('حاسبة الذهب')>-1) found=d;
+    });
+    return found;
+  }
   function live(){
     var p=document.getElementById('vParallel');
     var par=p?num(p.textContent):0; if(!(par>0)) par=11.58;
@@ -2134,60 +2144,58 @@ setTimeout(fixGoldCalc, 3000);
     var ounce=o?num(o.textContent):0; if(!(ounce>0)) ounce=3795;
     return {par:par, ounce:ounce};
   }
-  function priceFor(k,ty,org){
-    var L=live();
-    var gram=L.ounce/31.1035*L.par*k/24;
-    var work=(ty==='new'&&k!==24)?(WORK[k]&&WORK[k][org]||0):0;
-    return gram+work;
-  }
-  function setByLabel(box,label,value){
-    var ok=false;
-    box.querySelectorAll('span,div,p,b').forEach(function(el){
-      if(el.children.length>0) return;
-      if((el.textContent||'').trim()!==label) return;
-      var row=el.parentElement; if(!row) return;
+  // نكتب القيمة جنب اللابل - حتى لو فيه : أو مسافة
+  function setVal(box,part,value){
+    box.querySelectorAll('div').forEach(function(row){
+      var t=row.textContent||'';
+      if(t.indexOf(part)===-1) return;
+      if(row.children.length>2) return;
       row.querySelectorAll('b,span,strong').forEach(function(v){
-        if(v!==el && (v.textContent.trim()==='-' || v.textContent.indexOf('د.ل')>-1 || v.textContent.trim()==='')){
-          v.textContent=value; ok=true;
+        var vt=(v.textContent||'').trim();
+        if(vt==='-' || vt==='' || vt.indexOf('د.ل')>-1){
+          if(t.indexOf(vt)>-1 && vt!=='-') return;
+          // ما نكتبش فوق اللابل نفسه
+          if(t.trim()===vt) return;
+          v.textContent=value;
         }
       });
     });
-    return ok;
   }
-
   function recalc(box){
     var kBtn=box.querySelector('button[data-karat].on');
     var tBtn=box.querySelector('button[data-gtype].on');
     var oBtn=box.querySelector('button[data-origin].on');
+    // لو مافيش .on - نختار أول زر
+    if(!kBtn){ kBtn=box.querySelector('button[data-karat]'); if(kBtn) kBtn.classList.add('on'); }
+    if(!tBtn){ tBtn=box.querySelector('button[data-gtype]'); if(tBtn) tBtn.classList.add('on'); }
+    if(!oBtn){ oBtn=box.querySelector('button[data-origin]'); if(oBtn) oBtn.classList.add('on'); }
     var k=kBtn?num(kBtn.getAttribute('data-karat')):21;
     var ty=tBtn?tBtn.getAttribute('data-gtype'):'new';
     var org=oBtn?oBtn.getAttribute('data-origin'):'local';
-    var price=priceFor(k,ty,org);
+    var L=live();
+    var gram=L.ounce/31.1035*L.par*k/24;
+    var work=(ty==='new'&&k!==24)?(WORK[k]&&WORK[k][org]||0):0;
+    var price=gram+work;
     var wEl=box.querySelector('#goldW');
     var w=wEl?num(wEl.value):5; if(!(w>0)) w=5;
-    // حاسبة الوزن
     var cg=box.querySelector('#calcGram'); if(cg) cg.textContent=fmt(price);
-    setByLabel(box,'سعر الجرام',fmt(price));
+    setVal(box,'سعر الجرام',fmt(price));
     var ct=box.querySelector('#calcTotal'); if(ct) ct.textContent=fmt(price*w);
-    setByLabel(box,'الإجمالي',fmt(price*w));
-    setByLabel(box,'الإجمالي ('+w+' جرام)',fmt(price*w));
+    setVal(box,'الإجمالي',fmt(price*w));
     var c10=box.querySelector('#calc10'); if(c10) c10.textContent=fmt(price*10);
-    setByLabel(box,'10 جرام',fmt(price*10));
-    // الحاسبة العكسية - بنفس العيار والمنشأ اللي اخترتيهم
+    setVal(box,'10 جرام',fmt(price*10));
     var amtEl=box.querySelector('#revAmt');
     var amt=amtEl?num(amtEl.value):0;
     if(amt>0){
       var txt=(amt/price).toFixed(2)+' جرام';
       var out=box.querySelector('#revOut'); if(out) out.textContent=txt;
-      setByLabel(box,'ستحصل على',txt);
+      setVal(box,'ستحصل على',txt);
     }
   }
-
-  document.querySelectorAll('[data-section="goldCalc"]').forEach(function(box){
-    if(box.getAttribute('data-gold-fixed')) return;
-    box.setAttribute('data-gold-fixed','1');
-
-    // 1) النوع = جديد / مستعمل بس
+  function wire(box){
+    if(box.getAttribute('data-gold-ok')) return;
+    box.setAttribute('data-gold-ok','1');
+    // النوع = جديد / مستعمل بس
     box.querySelectorAll('.btns').forEach(function(b){
       var btns=b.querySelectorAll('button[data-gtype]');
       if(!btns.length) return;
@@ -2199,12 +2207,45 @@ setTimeout(fixGoldCalc, 3000);
         else btn.remove();
       });
     });
-
-    // 2) العكسية: لو ما فيهاش محلي / إيطالي - ننسخهم لها
-    var revTitle=null;
+    // العكسية: نزيد محلي / إيطالي لو مش موجودين فيها
+    var hasRevOrigin=false;
+    box.querySelectorAll('button[data-origin]').forEach(function(){ hasRevOrigin=true; });
+    var revLabel=null;
     box.querySelectorAll('*').forEach(function(d){
-      if(!revTitle && (d.textContent||'').trim()==='المبلغ بالدينار الليبي') revTitle=d;
+      if(!revLabel && (d.textContent||'').trim()==='المبلغ بالدينار الليبي') revLabel=d;
     });
-    if(rev
+    if(revLabel && !box.querySelector('[data-rev-origin]')){
+      var grp=document.createElement('div');
+      grp.className='btns'; grp.setAttribute('data-rev-origin','1');
+      grp.innerHTML='<button data-origin="local" class="on">محلي</button><button data-origin="italian">إيطالي</button>';
+      revLabel.parentNode.insertBefore(grp, revLabel.nextSibling);
+    }
+    // فصل الأزرار القديمة
+    box.querySelectorAll('button[data-karat],button[data-gtype],button[data-origin]').forEach(function(btn){
+      var nb=btn.cloneNode(true);
+      btn.parentNode.replaceChild(nb,btn);
+      nb.addEventListener('click',function(){
+        nb.parentElement.querySelectorAll('button').forEach(function(s){ s.classList.remove('on'); });
+        nb.classList.add('on');
+        recalc(box);
+      });
+    });
+    box.querySelectorAll('input').forEach(function(inp){
+      inp.addEventListener('input',function(){ recalc(box); });
+    });
+    recalc(box);
+  }
+  function start(){
+    var box=findGoldBox();
+    if(box) wire(box);
+  }
+  window.addEventListener('load',function(){ setTimeout(start,800); });
+  setTimeout(start,800);
+  setInterval(function(){
+    var box=findGoldBox();
+    if(box){ wire(box); recalc(box); }
+  },400);
+})();
+</script>
 </body>
 </html>

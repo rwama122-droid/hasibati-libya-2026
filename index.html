@@ -2009,5 +2009,73 @@ setTimeout(fixGoldCalc, 3000);
   setInterval(fixTopDay,1000);
 })();
 </script>
+<script>
+(function(){
+  function num(x){ x=parseFloat(String(x==null?'':x).replace(/[^0-9.\-]/g,'')); return isNaN(x)?0:x; }
+  function fmt(n){ return n.toFixed(2)+' د.ل'; }
+  function row(t,v){ return '<div class="row"><span>'+t+'</span><b>'+v+'</b></div>'; }
+
+  // 1) حاسبة الذهب: النوع = جديد / مستعمل بس
+  function fixType(){
+    document.querySelectorAll('[data-section="goldCalc"]').forEach(function(g){
+      g.querySelectorAll('.btns').forEach(function(b){
+        var btns=b.querySelectorAll('button[data-gtype]');
+        if(!btns.length) return;
+        var seenNew=false, seenUsed=false;
+        btns.forEach(function(btn){
+          var t=(btn.textContent||'').trim();
+          if(t.indexOf('جديد')>-1){
+            if(seenNew){ btn.remove(); return; }
+            seenNew=true;
+            btn.setAttribute('data-gtype','new');
+            btn.textContent='جديد';
+          } else if(t.indexOf('مستعمل')>-1){
+            if(seenUsed){ btn.remove(); return; }
+            seenUsed=true;
+            btn.setAttribute('data-gtype','used');
+            btn.textContent='مستعمل';
+          } else {
+            btn.remove();
+          }
+        });
+      });
+    });
+  }
+
+  // 2) رجّع صندوق شراء الذهب تحت الأونصة
+  function makeBox(){
+    if(document.querySelector('[data-section="goldBuy"]')) return;
+    var ounceCard=document.querySelector('[data-section="ounce"]');
+    var box=document.createElement('div');
+    box.className='card';
+    box.setAttribute('data-section','goldBuy');
+    box.innerHTML='<h2>شراء الذهب / أسعار</h2><div class="note">سعر البيع = كسر + مصنعية | مستعمل = الكسر بدون مصنعية</div><div id="goldBuyBody"></div>';
+    if(ounceCard&&ounceCard.parentNode) ounceCard.parentNode.insertBefore(box,ounceCard.nextSibling);
+    else (document.getElementById('sections')||document.body).appendChild(box);
+  }
+  function renderBuy(){
+    makeBox();
+    var el=document.getElementById('goldBuyBody'); if(!el) return;
+    var o=document.getElementById('vOunce');
+    var p=document.getElementById('vParallel');
+    var ounce=o?num(o.textContent):0; if(!(ounce>0)) ounce=3795;
+    var par=p?num(p.textContent):0; if(!(par>0)) par=11.58;
+    var g24=ounce/31.1035*par;
+    var g21=g24*21/24, g18=g24*18/24;
+    var h='';
+    h+='<h3>جديد 18 محلي</h3>'+row('كسر 18',fmt(g18))+row('مصنعية',fmt(25))+row('سعر البيع (أنت تشتري)',fmt(g18+25));
+    h+='<h3>جديد 18 إيطالي</h3>'+row('كسر 18',fmt(g18))+row('مصنعية',fmt(55))+row('سعر البيع (أنت تشتري)',fmt(g18+55));
+    h+='<h3>جديد 21 محلي</h3>'+row('كسر 21',fmt(g21))+row('مصنعية',fmt(30))+row('سعر البيع (أنت تشتري)',fmt(g21+30));
+    h+='<h3>جديد 21 إيطالي</h3>'+row('كسر 21',fmt(g21))+row('مصنعية',fmt(65))+row('سعر البيع (أنت تشتري)',fmt(g21+65));
+    h+='<h3>جديد 24</h3>'+row('كسر 24',fmt(g24))+row('مصنعية',fmt(0))+row('سعر البيع (أنت تشتري)',fmt(g24));
+    h+='<h3>بيع (أنت تبيع للمحل)</h3>'+row('بيع 18 محلي',fmt(g18))+row('بيع 18 إيطالي',fmt(g18))+row('بيع 21',fmt(g21))+row('بيع 24',fmt(g24));
+    h+='<div class="note">عيار 24 ذهب خالص 99.9%</div>';
+    el.innerHTML=h;
+  }
+
+  setTimeout(function(){ fixType(); renderBuy(); },400);
+  setInterval(function(){ fixType(); renderBuy(); },1000);
+})();
+</script>
 </body>
 </html>

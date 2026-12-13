@@ -2224,13 +2224,10 @@ setTimeout(fixGoldCalc, 3000);
   }
   window.addEventListener('load',function(){ setTimeout(start,800); });
   setTimeout(start,800);
-  setInterval(function(){
-    var box=findGoldBox();
-    if(box){ wire(box); recalc(box); }
-  },400);
+});
 })();
 </script>
-</script>
+
 <script>
 (function(){
 document.addEventListener('click',function(e){
@@ -2248,36 +2245,7 @@ setTimeout(function(){if(typeof calcRev==='function'){try{calcRev()}catch(e){}}}
 });
 })();
 </script>
-<script>
-window.calcRev=function(){
-var card=document.querySelector('[data-section="revCalc"]');
-if(!card)card=document;
-function on(attr,def){
-var b=card.querySelector('button['+attr+'].on');
-return b?b.dataset[attr.replace('data-','').replace('rkarat','rkarat').replace('rtype','rtype').replace('rorigin','rorigin')]:def;
-}
-var k=parseFloat((card.querySelector('button[data-rkarat].on')||{}).dataset?.rkarat||window.rkarat||21);
-var t=(card.querySelector('button[data-rtype].on')||{}).dataset?.rtype||window.rtype||'new';
-var o=(card.querySelector('button[data-rorigin].on')||{}).dataset?.rorigin||window.rorigin||'local';
-var amt=parseFloat((document.getElementById('revAmt')||{}).value||0);
-if(!amt){var out=document.getElementById('revOut');if(out)out.textContent='';return;}
-var base=typeof gram==='function'?gram(k):0;
-var w=(typeof work!=='undefined'&&work[k])?work[k]:0;
-var price=(t==='new'&&o==='local')?base+w:base;
-var g=amt/price;
-var label=(t==='new'?(o==='italian'?'جديد إيطالي':'جديد محلي'):'مستعمل');
-var out=document.getElementById('revOut');
-if(out)out.textContent='ستحصل على '+g.toFixed(2)+' جرام - '+label+' عيار '+k;
-var rr=document.getElementById('revRows');
-if(rr)rr.innerHTML=[5,10,20].map(function(x){return '<div class="row"><span>'+x+' جرام</span><b>'+(price*x).toFixed(2)+' د.ل</b></div>'}).join('');
-};
-document.addEventListener('click',function(e){
-if(e.target.closest('button[data-rtype],button[data-rorigin],button[data-rkarat]')){
-setTimeout(function(){try{calcRev()}catch(err){}},30);
-}
-});
-try{calcRev()}catch(e){}
-</script>
+
 <script>
 (function(){
 function revPrice(){

@@ -2243,5 +2243,63 @@ setTimeout(fixGoldCalc, 3000);
   },400);
 })();
 </script>
+<script>
+(function(){
+  // 1) نحذف قسم المنشأ المكرر بس
+  var labels = document.querySelectorAll('*');
+  labels.forEach(function(el){
+    if(el.children.length===0 && el.textContent.trim()==='المنشأ'){
+      var box = el.parentElement;
+      // ندورو على صندوق الأزرار اللي تحته
+      var btnBox = box.querySelector('button');
+      if(btnBox){
+        var wrap = btnBox.closest('div');
+        // نحذف عنوان المنشأ + أزراره
+        if(wrap && wrap.parentElement) wrap.parentElement.removeChild(wrap);
+        if(el.parentElement) el.parentElement.removeChild(el);
+      }
+    }
+  });
+
+  // 2) لو قعدو زوز أزواج محلي/إيطالي في الحاسبة العكسية، نخلي الأول بس
+  var rev = document.body.innerHTML;
+  var allBtns = Array.from(document.querySelectorAll('button'));
+  var localBtns = allBtns.filter(b => b.textContent.trim()==='محلي');
+  if(localBtns.length > 1){
+    // الثاني هو المكرر، نحذف صندوقه كله
+    var dupWrap = localBtns[1].closest('div');
+    if(dupWrap && dupWrap.parentElement) dupWrap.parentElement.removeChild(dupWrap);
+  }
+
+  // 3) نربط أزرار جديد / مستعمل + محلي / إيطالي + العيار باش يعاودو الحساب
+  function setActive(btn){
+    var parent = btn.parentElement;
+    if(!parent) return;
+    parent.querySelectorAll('button').forEach(function(b){
+      b.classList.remove('active');
+      b.style.background='';
+      b.style.color='';
+    });
+    btn.classList.add('active');
+  }
+
+  document.querySelectorAll('button').forEach(function(btn){
+    var t = btn.textContent.trim();
+    if(['جديد','مستعمل','محلي','إيطالي','عيار 24','عيار 21','عيار 18'].indexOf(t) > -1){
+      btn.addEventListener('click', function(){
+        setActive(btn);
+        // نعاود الحساب بالدالة الأصلية لو موجودة
+        if(typeof calcRev === 'function'){ try{ calcRev(); }catch(e){} }
+        if(typeof calcReverse === 'function'){ try{ calcReverse(); }catch(e){} }
+        var inp = document.querySelector('input[type="number"], input');
+        if(inp){ inp.dispatchEvent(new Event('input', {bubbles:true})); }
+      });
+    }
+  });
+
+  // 4) تصحيح سعر العكسية: جديد + محلي بس ياخذ مصنعية، مستعمل وإيطالي صفر
+  window.__revWork = {24:0, 21:45, 18:85};
+})();
+</script>
 </body>
 </html>

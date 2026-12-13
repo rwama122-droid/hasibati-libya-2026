@@ -514,8 +514,9 @@ let gu='';[24,21,18].forEach(k=>{let buy=gram(k);gu+='<div class="row">
                                  try{calcGold();}catch(e){} try{calcRev();}catch(e){} try{calcSilver();}catch(e){} try{buildManager();}catch(e){} try{if(typeof proInitDrag==='function')proInitDrag();}catch(e){}
 (k,t){if(t==='new')return sale(k);if(t==='buy')return gram(k);return gram(k)}                            
 function toNum(v){if(v==null)return 0;var s=String(v).trim();var m={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','،':'.',',':''};s=s.replace(/[٠-٩۰-۹،,]/g,function(c){return m[c]!==undefined?m[c]:c;});s=s.replace(/[^0-9.\-]/g,'');var n=parseFloat(s);return isNaN(n)?0:n;}
-function calcGold(){var _gw=document.getElementById('goldW');let w=_gw?toNum(_gw.value):0;let p=priceFor(karat,gtype);setTxt('calcGram',fmt(p));setTxt('calcTotalLabel','الإجمالي ('+w+' جرام)');setTxt('calcTotal',fmt(p*w));setTxt('calc10',fmt(p*10));}
-function calcRev(){var _ra=document.getElementById('revAmt');let a=_ra?toNum(_ra.value):0;let p=sale(rkarat);setTxt('revOut','(عيار '+rkarat+' جديد) '+ (a/p).toFixed(3)+' جرام');var _rr=document.getElementById('revRows');if(_rr)_rr.innerHTML=[5,10,20].map(x=>'<div class="row">
+function calcGold(){var _gw=document.getElementById('goldW');let w=_gw?toNum(_gw.value):0;let p=priceFor(karat,gtype);setTxt('calcGram',fmt(p));setTxt('calcTotalLabel','الإجمالي ('+w+' جرام)');setTxt('calcTotal',fmt(p*w));setTxt('calc10',fmt(p*10));}  
+                                 function priceForRev(k,t,o){if(t==='new'&&o==='local')return gram(k)+work[k];return gram(k)}
+                                 function calcRev(){var _ra=document.getElementById('revAmt');let a=_ra?toNum(_ra.value):0;let p=priceForRev(rkarat,rtype,rorigin);setTxt('revOut','(عيار '+rkarat+' '+(rtype==='new'?(rorigin==='italian'?'):'مستعمل')+'جديد إيطالي':'جديد محلي' + (a/p).toFixed(3)+' جرام');var _rr=document.getElementById('revRows');if(_rr)_rr.innerHTML=[5,10,20].map(x=>'<div class="row">
 <span>'+x+' جرام</span>
 <b>'+fmt(p*x)+' د.ل</b>
 </div>').join('')}
@@ -530,7 +531,7 @@ document.querySelectorAll('[data-gtype]').forEach(x=>x.classList.toggle('on',x==
 calcGold()}let b3=e.target.closest('button[data-rkarat]');
 if(b3){rkarat=+b3.dataset.rkarat;
 document.querySelectorAll('[data-rkarat]').forEach(x=>x.classList.toggle('on',x===b3));
-calcRev()}});
+calcRev()}let b4=e.target.closest('button[data-rtype]');if(b4){rtype=b4.dataset.rtype;document.querySelectorAll('[data-rtype]').forEach(x=>x.classList.toggle('on',x===b4));calcRev()}let b5=e.target.closest('button[data-rorigin]');if(b5){rorigin=b5.dataset.rorigin;document.querySelectorAll('[data-rorigin]').forEach(x=>x.classList.toggle('on',x===b5));calcRev()}});
 ;
 
 document.addEventListener('input',function(e){if(e.target&&['goldW','revAmt','silverW'].includes(e.target.id)){try{render()}catch(err){}}});

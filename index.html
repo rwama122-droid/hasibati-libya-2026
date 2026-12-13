@@ -2309,5 +2309,26 @@ document.addEventListener('input',function(e){if(e.target&&e.target.id==='revAmt
 revPrice();
 })();
 </script>
+<script>
+(function(){
+document.addEventListener('click',function(e){
+var b=e.target.closest('button');
+if(!b||!b.textContent.includes('حفظ وتحديث'))return;
+setTimeout(function(){
+var bar=null;
+document.querySelectorAll('div,span,p').forEach(function(el){
+if(el.children.length<3&&el.textContent.includes('الافتتاح')&&el.textContent.includes('الإغلاق'))bar=el;
+});
+if(!bar)return;
+var now=new Date();
+var days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var d=days[now.getDay()]+'، '+now.getDate()+' '+months[now.getMonth()]+' '+now.getFullYear()+' - '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');
+bar.innerHTML=bar.innerHTML.replace(/آخر تحديث:.*?(الجمعة|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس).*?\d{2}:\d{2}:\d{2}/,'آخر تحديث: '+d).replace(/الجمعة، 11 ديسمبر 2026 - \d{2}:\d{2}:\d{2}/,d);
+if(!bar.textContent.includes(d)){bar.textContent=bar.textContent.split('آخر تحديث:')[0]+'آخر تحديث: '+d;}
+},800);
+});
+})();
+</script>
 </body>
 </html>

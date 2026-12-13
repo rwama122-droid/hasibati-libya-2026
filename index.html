@@ -2267,7 +2267,7 @@ if(!price||!amt)return;
 var g=amt/price;
 var label=(t==='new'?(o==='italian'?'جديد إيطالي':'جديد محلي'):'مستعمل');
 var out=document.getElementById('revOut');
-if(out)out.textContent='ستحصل على '+g.toFixed(2)+' جرام - '+label+' عيار '+k;
+if(out)out.textContent=' '+g.toFixed(2)+' جرام - '+label+' عيار '+k;
 var rr=document.getElementById('revRows');
 if(rr)rr.innerHTML=[5,10,20].map(function(x){return '<div class="row"><span>'+x+' جرام</span><b>'+(price*x).toFixed(2)+' د.ل</b></div>';}).join('');
 }

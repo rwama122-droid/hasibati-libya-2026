@@ -2087,11 +2087,11 @@ setTimeout(fixGoldCalc, 3000);
 (function(){
   var WORK={18:{local:25,italian:55},21:{local:30,italian:65}};
   var S={k:21,type:'new',org:'local'};
+  var LAST={par:11.58,ounce:3795};
 
   function num(x){x=String(x==null?'':x).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776;}).replace(/[٫]/g,'.').replace(/[^0-9.\-]/g,'');x=parseFloat(x);return isFinite(x)?x:0;}
   function fmt(n){n=isFinite(n)?n:0;return n.toFixed(2)+' د.ل';}
 
-  var LAST={par:11.58,ounce:3795};
   function live(){
     try{
       var p=document.getElementById('vParallel'),o=document.getElementById('vOunce');
@@ -2102,104 +2102,90 @@ setTimeout(fixGoldCalc, 3000);
     return {par:LAST.par,ounce:LAST.ounce};
   }
 
-  // نلقى الحاسبة القديمة باش نخبيوها
-  function findOld(){
-    var inp=document.getElementById('goldW');
-    if(!inp) return null;
-    var el=inp.parentElement;
-    while(el && el!==document.body){
-      if(el.querySelector('button[data-karat]') &&
-         el.querySelector('button[data-origin]') &&
-         (el.textContent||'').indexOf('سعر الجرام')>-1) return el;
-      el=el.parentElement;
-    }
-    return inp.parentElement;
-  }
   function btn(attr,val,label){
-  return '<button type="button" data-'+attr+'="'+val+'">'+label+'</button>';
-}
+    return '<button type="button" data-'+attr+'="'+val+'">'+label+'</button>';
+  }
 
-function build(){
-  var old=findOld();
-  var rev=document.querySelector('[data-section="revCalc"]');
-  if(!rev && !old) return;
+  function build(){
+    var rev=document.querySelector('[data-section="revCalc"]');
+    if(!rev || !rev.parentNode) return;
 
-  var w=document.createElement('div'); w.id='gcWrap';
-  w.innerHTML='<style>'+CSS+'</style>'+
-    '<h4>حاسبة بالغرام: الوزن -> السعر</h4>'+
-    '<label class="t">الوزن بالجرام</label>'+
-    '<input id="gcW" type="number" inputmode="decimal" value="5" min="0" step="any">'+
-    '<label class="t">العيار</label>'+
-    '<div class="row" id="gcK">'+btn('k',24,'24 عيار')+btn('k',21,'21 عيار')+btn('k',18,'18 عيار')+'</div>'+
-    '<label class="t">النوع</label>'+
-    '<div class="row" id="gcT">'+btn('t','new','جديد')+btn('t','used','مستعمل')+'</div>'+
-    '<div id="gcOW"><label class="t">المنشأ</label>'+
-    '<div class="row" id="gcO">'+btn('o','local','محلي')+btn('o','italian','إيطالي')+'</div></div>'+
-    '<div class="res">'+
-      '<div><span>سعر الجرام</span><b id="gcGram">-</b></div>'+
-      '<div><span id="gcTL">الإجمالي</span><b id="gcTotal">-</b></div>'+
-      '<div><span>10 جرام</span><b id="gc10">-</b></div>'+
-    '</div><div class="note" id="gcNote"></div>';
+    var w=document.createElement('div');
+    w.id='gcWrap';
+    w.className='card';
+    w.setAttribute('data-section','goldCalc');
+    w.innerHTML=
+      '<h2>حاسبة الذهب بالغرام</h2>'+
+      '<label>الوزن بالجرام</label>'+
+      '<input id="gcW" type="number" value="5" min="0" step="any">'+
+      '<div>العيار</div>'+
+      '<div class="btns" id="gcK">'+btn('k',24,'24 عيار')+btn('k',21,'21 عيار')+btn('k',18,'18 عيار')+'</div>'+
+      '<div>النوع</div>'+
+      '<div class="btns" id="gcT">'+btn('t','new','جديد')+btn('t','used','مستعمل')+'</div>'+
+      '<div id="gcOW"><div>المنشأ</div>'+
+      '<div class="btns" id="gcO">'+btn('o','local','محلي')+btn('o','italian','إيطالي')+'</div></div>'+
+      '<div class="row"><span>سعر الجرام</span><b id="gcGram">-</b></div>'+
+      '<div class="row"><span id="gcTL">الإجمالي</span><b id="gcTotal">-</b></div>'+
+      '<div class="row"><span>10 جرام</span><b id="gc10">-</b></div>'+
+      '<div class="note" id="gcNote"></div>';
 
-  // المكان: قبل الحاسبة العكسية مباشرة
-  if(rev && rev.parentNode){
     rev.parentNode.insertBefore(w,rev);
-  }else{
-    old.parentNode.insertBefore(w,old);
+
+    function pick(id,attr,key,conv){
+      w.querySelector(id).addEventListener('click',function(e){
+        var b=e.target.closest('button'); if(!b) return;
+        var v=b.getAttribute('data-'+attr);
+        S[key]=conv?conv(v):v;
+        calc();
+      });
+    }
+    pick('#gcK','k','k',Number);
+    pick('#gcT','t','type');
+    pick('#gcO','o','org');
+    w.querySelector('#gcW').addEventListener('input',calc);
+    calc();
   }
-  // نخبي الحاسبة القديمة (إلا إذا كانت تحتوي العكسية)
-  if(old && !(rev && old.contains(rev)) && !old.contains(w)) old.style.display='none';
 
-  function pick(id,attr,key,conv){
-    w.querySelector(id).addEventListener('click',function(e){
-      var b=e.target.closest('button'); if(!b) return;
-      var v=b.getAttribute('data-'+attr);
-      S[key]=conv?conv(v):v;
-      calc();
-    });
+  function calc(){
+    try{ calcInner(); }catch(e){
+      var n=document.getElementById('gcNote');
+      if(n) n.textContent='خطأ: '+e.message;
+    }
   }
-  pick('#gcK','k','k',Number);
-  pick('#gcT','t','type');
-  pick('#gcO','o','org');
-  w.querySelector('#gcW').addEventListener('input',calc);
-  calc();
-}
 
-function calc(){ try{ calcInner(); }catch(e){ var n=document.getElementById('gcNote'); if(n) n.textContent='خطأ: '+e.message; } }
+  function calcInner(){
+    var w=document.getElementById('gcWrap'); if(!w) return;
+    var L=live();
+    var gram=L.ounce/31.1035*L.par*S.k/24;
+    var hasWork=(S.type==='new' && S.k!==24);
+    var work=hasWork?(((WORK[S.k]||{})[S.org])||0):0;
+    var price=gram+work;
+    var wt=num(w.querySelector('#gcW').value); if(!(wt>0)) wt=0;
 
-function calcInner(){
-  var w=document.getElementById('gcWrap'); if(!w) return;
-  var L=live();
-  var gram=L.ounce/31.1035*L.par*S.k/24;
-  var hasWork=(S.type==='new' && S.k!==24);
-  var work=hasWork?(((WORK[S.k]||{})[S.org])||0):0;
-  var price=gram+work;
-  var wt=num(w.querySelector('#gcW').value); if(!(wt>0)) wt=0;
+    w.querySelectorAll('#gcK button').forEach(function(b){b.classList.toggle('on',+b.getAttribute('data-k')===S.k);});
+    w.querySelectorAll('#gcT button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===S.type);});
+    w.querySelectorAll('#gcO button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-o')===S.org);});
 
-  w.querySelectorAll('#gcK button').forEach(function(b){b.classList.toggle('on',+b.getAttribute('data-k')===S.k);});
-  w.querySelectorAll('#gcT button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===S.type);});
-  w.querySelectorAll('#gcO button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-o')===S.org);});
+    w.querySelector('#gcOW').style.display=hasWork?'':'none';
+    w.querySelector('#gcGram').textContent=fmt(price);
+    w.querySelector('#gcTL').textContent='الإجمالي ('+wt+' جرام)';
+    w.querySelector('#gcTotal').textContent=fmt(price*wt);
+    w.querySelector('#gc10').textContent=fmt(price*10);
+    w.querySelector('#gcNote').textContent=hasWork
+      ? 'السعر يشمل المصنعية: '+work+' د.ل للجرام'
+      : (S.k===24?'عيار 24 ذهب صافي – بدون مصنعية':'الذهب المستعمل – بدون مصنعية');
+  }
 
-  w.querySelector('#gcOW').style.display=hasWork?'':'none';
-  w.querySelector('#gcGram').textContent=fmt(price);
-  w.querySelector('#gcTL').textContent='الإجمالي ('+wt+' جرام)';
-  w.querySelector('#gcTotal').textContent=fmt(price*wt);
-  w.querySelector('#gc10').textContent=fmt(price*10);
-  w.querySelector('#gcNote').textContent=hasWork
-    ? 'السعر يشمل المصنعية: '+work+' د.ل للجرام'
-    : (S.k===24?'عيار 24 ذهب صافي – بدون مصنعية':'الذهب المستعمل – بدون مصنعية');
-}
+  function start(){
+    try{
+      if(document.getElementById('gcWrap')){ calc(); return; }
+      build();
+    }catch(e){}
+  }
 
-function start(){
-  try{
-    if(document.getElementById('gcWrap')){ calc(); return; }
-    build();
-  }catch(e){}
-}
-
-window.addEventListener('load',function(){setTimeout(start,500);});
-setTimeout(start,500);
-setInterval(start,2000);
+  window.addEventListener('load',function(){setTimeout(start,500);});
+  setTimeout(start,500);
+  setInterval(start,2000);
 })();
 </script>
 <script>

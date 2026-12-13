@@ -2231,5 +2231,22 @@ setTimeout(fixGoldCalc, 3000);
 })();
 </script>
 </script>
+<script>
+(function(){
+document.addEventListener('click',function(e){
+var b=e.target.closest('button[data-rtype],button[data-rorigin],button[data-rkarat]');
+if(!b)return;
+var card=b.closest('[data-section="revCalc"]');if(!card)return;
+var attr=b.hasAttribute('data-rtype')?'data-rtype':b.hasAttribute('data-rorigin')?'data-rorigin':'data-rkarat';
+card.querySelectorAll('button['+attr+']').forEach(function(x){x.classList.toggle('on',x===b)});
+card.setAttribute(attr,b.getAttribute(attr));
+if(attr==='data-rtype')window.rtype=b.dataset.rtype;
+if(attr==='data-rorigin')window.rorigin=b.dataset.rorigin;
+if(attr==='data-rkarat')window.rkarat=b.dataset.rkarat;
+if(typeof calcRev==='function'){try{calcRev()}catch(e){}}
+setTimeout(function(){if(typeof calcRev==='function'){try{calcRev()}catch(e){}}},50);
+});
+})();
+</script>
 </body>
 </html>

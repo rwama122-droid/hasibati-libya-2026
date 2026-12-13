@@ -2202,19 +2202,7 @@ setTimeout(fixGoldCalc, 3000);
         else btn.remove();
       });
     });
-    // العكسية: نزيد محلي / إيطالي لو مش موجودين فيها
-    var hasRevOrigin=false;
-    box.querySelectorAll('button[data-origin]').forEach(function(){ hasRevOrigin=true; });
-    var revLabel=null;
-    box.querySelectorAll('*').forEach(function(d){
-      if(!revLabel && (d.textContent||'').trim()==='المبلغ بالدينار الليبي') revLabel=d;
-    });
-    if(revLabel && !box.querySelector('[data-rev-origin]')){
-      var grp=document.createElement('div');
-      grp.className='btns'; grp.setAttribute('data-rev-origin','1');
-      grp.innerHTML='<button data-origin="local" class="on">محلي</button><button data-origin="italian">إيطالي</button>';
-      revLabel.parentNode.insertBefore(grp, revLabel.nextSibling);
-    }
+    
     // فصل الأزرار القديمة
     box.querySelectorAll('button[data-karat],button[data-gtype],button[data-origin]').forEach(function(btn){
       var nb=btn.cloneNode(true);

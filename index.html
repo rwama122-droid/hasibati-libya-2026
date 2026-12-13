@@ -2330,38 +2330,7 @@ if(!bar.textContent.includes(d)){bar.textContent=bar.textContent.split('آخر �
 });
 })();
 </script>
-<script>
-(function(){
-function revCalc(){
-var amtEl=document.getElementById('revAmt');if(!amtEl)return;
-var box=amtEl;while(box&&!box.querySelector('button[data-rtype]')){box=box.parentElement;}if(!box)box=document;
-function sel(a,d){var b=box.querySelector('button['+a+'].on');return b?b.getAttribute(a):d;}
-var k=parseFloat(sel('data-rkarat','21'));
-var t=sel('data-rtype','new');
-var o=sel('data-rorigin','local');
-var amt=parseFloat(String(amtEl.value).replace(/[^0-9.]/g,''))||0;
-if(!amt)return;
-var ounce=3795,par=11.57;
-try{if(window.S&&S.ounce){ounce=S.ounce;par=S.parallel;}}catch(e){}
-var base=ounce/31.1035*par*k/24;
-var w={24:0,21:45,18:85};
-var price=(t==='new'&&o==='local')?base+(w[k]||0):base;
-if(!price)return;
-var g=amt/price;
-var label=(t==='new'?(o==='italian'?'جديد إيطالي':'جديد محلي'):'مستعمل');
-var out=document.getElementById('revOut');
-if(out)out.textContent='ستحصل على '+g.toFixed(2)+' جرام - '+label+' عيار '+k;
-var rr=document.getElementById('revRows');
-if(rr)rr.innerHTML=[5,10,20].map(function(x){return '<div class="row"><span>'+x+' جرام</span><b>'+(price*x).toFixed(2)+' د.ل</b></div>';}).join('');
-}
-document.addEventListener('click',function(e){
-var b=e.target.closest('button[data-rtype],button[data-rorigin],button[data-rkarat]');
-if(b)revCalc();
-});
-document.addEventListener('input',function(e){
-if(e.target&&e.target.id==='revAmt')revCalc();
-});
-})();
+
 </script>
 </body>
 </html>

@@ -2198,7 +2198,7 @@ function build(){
   calc();
 }
 
-function calc(){ try{ calcInner(); }catch(e){} }
+function calc(){ try{ calcInner(); }catch(e){ var n=document.getElementById('gcNote'); if(n) n.textContent='خطأ: '+e.message; } }
 
 function calcInner(){
   var w=document.getElementById('gcWrap'); if(!w) return;

@@ -2128,7 +2128,7 @@ setTimeout(fixGoldCalc, 3000);
     document.querySelectorAll('div,section').forEach(function(d){
       if(found) return;
       var h=d.querySelector('h2,h3');
-      if((h && (h.textContent||'').indexOf('حاسبة الذهب')>-1) || d.querySelector('#goldW')) found=d;
+      if(d.querySelector('#goldW')) found=d;
     });
     return found;
   }

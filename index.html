@@ -61,6 +61,16 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:14px}
 #sections .card[draggable="true"]{cursor:grab}
 #sections .card .pro-field{cursor:grab}.pro-dragging{opacity:.6;outline:2px dashed #f6d365}.pro-hint{font-size:12px;color:#f6d365}
 </style>
+  <!-- ===== الهيدر: تقليل الارتفاع فقط (حوالي 13%) - بدون تغيير الخطوط أو الشعار ===== -->
+<style id="hdr-compact">
+header[data-locked="approved-header"]{padding:8px 12px 6px !important}
+header[data-locked="approved-header"] > div:nth-child(1) > div:nth-child(2) > div:nth-child(2){margin-top:3px !important}
+header[data-locked="approved-header"] > div:nth-child(1) > div:nth-child(1) > div:nth-child(n+2),
+header[data-locked="approved-header"] > div:nth-child(1) > div:nth-child(3) > div:nth-child(n+2){margin-top:2px !important}
+header[data-locked="approved-header"] > div:nth-child(2){margin-top:4px !important}
+header[data-locked="approved-header"] > h1{margin:4px 0 0 !important}
+header[data-locked="approved-header"] > div:nth-child(5){margin-top:8px !important;padding:7px 12px !important;line-height:1.6 !important}
+</style>
 </head>
   <body>
 <!-- HASIBATI FIX v4 - drag only in admin - 2026-12-08 -->

@@ -331,19 +331,19 @@ function getSupabase(){ return null; }
 <input id="aParallel" value="11.53">
 <label>الدولار المركزي</label>
 <input id="aCentral" value="6.52">
-<label>أونصة الذهب</label>
+<label> أونصة الذهب بالولار</label>
 <input id="aOunce" value="3795">
 <label>يورو / دولار</label>
 <input id="aEuro" value="1.10">
-<label>مصر</label>
+<label>الدينار المصري مقابل 1 دينار</label>
 <input id="aEgypt" value="4.60">
-  <label>تونس</label>
+<label> الدينار التونسي مقابل 1 دينار</label>
 <input id="aTun" value="3.20">
 <label>أونصة الفضة - شراء (أنت تشري من المحل)</label>
 <input id="aSilverBuy" value="660">
 <label>أونصة الفضة - بيع (أنت تبيع للمحل)</label>
 <input id="aSilverSell" value="620">
-<label>الجنيه / دولار</label>
+<label>الجنيه الاسترليني / دولار</label>
 <input id="aPound" value="1.34">
 <button onclick="savePrices()">حفظ وتحديث (محلي + سيرفر B لو مفعّل)</button>
 <h3 style="color:#f6d365">تحرير الموقع بالكامل</h3>
@@ -1484,8 +1484,8 @@ var live=null,dots=null;
 for(var i=0;i<divs.length;i++){
 var t=(divs[i].textContent||'').trim();
 if(t==='م'){divs[i].remove();}
-if(t==='مباشر') live=divs[i];
-if(t==='●●') dots=divs[i];
+
+
 }
 if(dots){
 dots.style.fontSize='12px';
@@ -1905,7 +1905,7 @@ setTimeout(fixGoldCalc, 3000);
     b.id='copyPricesBtn'; b.textContent='📋 نسخ الأسعار';
     b.style.marginTop='8px'; b.style.width='100%';
     b.onclick=function(){
-      var txt='موازي: '+getNum('aParallel')+' | مركزي: '+getNum('aCentral')+' | أونصة: '+getNum('aOunce')+' | يورو: '+getNum('aEuro')+' | مصر: '+getNum('aEgypt')+' | تونس: '+getNum('aTun')+' | فضة شراء: '+getNum('aSilverBuy')+' | فضة بيع: '+getNum('aSilverSell')+' | جنيه: '+getNum('aPound');
+      var txt='موازي: '+getNum('aParallel')+' | مركزي: '+getNum('aCentral')+' | أونصة: '+getNum('aOunce')+' | يورو: '+getNum('aEuro')+' | الدينار المصري مقابل 1 دينار: '+getNum('aEgypt')+' | الدينار التونسي مقابل 1 دينار: '+getNum('aTun')+' | فضة شراء: '+getNum('aSilverBuy')+' | فضة بيع: '+getNum('aSilverSell')+' | الجنيه الاسترليني: '+getNum('aPound');
       if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){alert('تم النسخ ✅\n'+txt);});
       else { prompt('انسخي الأسعار:',txt); }
     };
@@ -1923,7 +1923,7 @@ setTimeout(fixGoldCalc, 3000);
     var box=document.createElement('div');
     box.style.cssText='border:2px dashed #f6d365;padding:10px;border-radius:10px;margin:10px 0;';
     box.innerHTML='<h3 style="color:#f6d365;margin:0 0 8px">📋 لصق الأسعار - يعبّي الخانات بروحه</h3>'
-      +'<div class="note">الصقي الأسعار هكي بالترتيب، كل سعر في سطر أو مفصول بمسافة:<br>موازي - مركزي - أونصة - يورو - مصر - تونس - فضة شراء - فضة بيع - جنيه<br>مثال:<br>11.57<br>6.49<br>3731<br>1.085<br>4.60<br>3.20<br>660<br>620<br>1.34</div>'
+      +'<div class="note">الصقي الأسعار هكي بالترتيب، كل سعر في سطر أو مفصول بمسافة:<br> موازي - مركزي - أونصة الذهب بالدولار - يورو -الدينار المصري مقابل 1 دينار -الدينار التونسي مقابل 1 دينار - فضة شراء - فضة بيع - الجنيه الاسترليني<br>مثال:<br>11.57<br>6.49<br>3731<br>1.085<br>4.60<br>3.20<br>660<br>620<br>1.34</div>'
       +'<textarea id="pastePricesBox" rows="5" placeholder="الصقي الأسعار هني..."></textarea>'
       +'<button id="pasteFillBtn" style="width:100%;margin-top:8px">تعبئة الخانات من اللصق</button>'
       +'<button id="pasteFillSaveBtn" style="width:100%;margin-top:8px">تعبئة + حفظ وتحديث</button>'
@@ -1935,7 +1935,7 @@ setTimeout(fixGoldCalc, 3000);
       // خذ الأرقام بس بالترتيب
       var nums=(txt.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
       var ids=['aParallel','aCentral','aOunce','aEuro','aEgypt','aTun','aSilverBuy','aSilverSell','aPound'];
-      var names=['موازي','مركزي','أونصة','يورو','مصر','تونس','فضة شراء','فضة بيع','جنيه'];
+      var names=[' موازي','مركزي','أونصة الدهب بالدولار','يورو','الدينر المصري مقابل 1 دينار','الدينار التونسي مقابل 1 دينار','فضة شراء','فضة بيع','الجنيه استرليني'];
       var filled=0;
       for(var i=0;i<ids.length && i<nums.length;i++){
         var el=document.getElementById(ids[i]);
@@ -2271,8 +2271,8 @@ var ITEMS=[
 ['الدولار المركزي','aCentral',' د.ل'],
 [' أونصة الذهب بالدولار','aOunce',' $'],
 ['يورو / دولار','aEuro',''],
-['دينار 1 مقابل الدينار المصري','aEgypt',''],
-['دينار 1 مقابل الدينار التونسي','aTun',''],
+['الدينار المصري مقابل 1 دينار','aEgypt',''],
+['الدينار التونسي مقابل 1 دينار','aTun',''],
 ['أونصة الفضة شراء','aSilverBuy',''],
 ['أونصة الفضة بيع','aSilverSell',''],
 ['الجنيه الاسترليني / دولار','aPound','']

@@ -2251,5 +2251,68 @@ if(!bar.textContent.includes(d)){bar.textContent=bar.textContent.split('آخر �
 })();
 </script>
 
+<!-- ===== شريط أسعار اليوم: ثابت أسفل الشاشة ===== -->
+<style id="tkr-style">
+#tkr-bar{position:fixed;left:0;right:0;bottom:0;z-index:9999;height:36px;overflow:hidden;direction:ltr;background:#0b0b0b;border-top:1px solid #f6d365;font-size:14px;line-height:36px;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:content-box}
+#tkr-bar .tkr-t{display:flex;width:max-content;animation:tkr-move var(--tkr-d,30s) linear infinite}
+#tkr-bar .tkr-g{display:flex;flex-shrink:0;min-width:100vw;justify-content:space-around;white-space:nowrap}
+#tkr-bar .tkr-i{padding:0 14px;direction:rtl}
+#tkr-bar .tkr-n{color:#f6d365;font-weight:700}
+#tkr-bar .tkr-v{color:#fff;margin-inline-start:6px}
+#tkr-bar:hover .tkr-t,#tkr-bar.tkr-p .tkr-t{animation-play-state:paused}
+@keyframes tkr-move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+body{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px)) !important}
+</style>
+<div id="tkr-bar" aria-label="أسعار اليوم"><div class="tkr-t" id="tkr-track"></div></div>
+<script id="tkr-script">
+(function(){
+var ITEMS=[
+['الدولار الموازي','aParallel',' د.ل'],
+['الدولار المركزي','aCentral',' د.ل'],
+['أونصة الذهب','aOunce',' $'],
+['يورو / دولار','aEuro',''],
+['مصر','aEgypt',''],
+['تونس','aTun',''],
+['أونصة الفضة شراء','aSilverBuy',''],
+['أونصة الفضة بيع','aSilverSell',''],
+['الجنيه / دولار','aPound','']
+];
+var bar=document.getElementById('tkr-bar'),track=document.getElementById('tkr-track'),last='';
+function read(){
+var out=[];
+ITEMS.forEach(function(it){
+var el=document.getElementById(it[1]);
+var v=el?String(el.value).trim():'';
+if(v)out.push([it[0],v+it[2]]);
+});
+return out;
+}
+function group(list){
+var g=document.createElement('div');g.className='tkr-g';
+list.forEach(function(p){
+var i=document.createElement('span');i.className='tkr-i';
+var n=document.createElement('span');n.className='tkr-n';n.textContent=p[0];
+var v=document.createElement('span');v.className='tkr-v';v.textContent=p[1];
+i.appendChild(n);i.appendChild(v);g.appendChild(i);
+});
+return g;
+}
+function render(){
+var list=read(),key=JSON.stringify(list);
+if(key===last)return;
+last=key;
+track.innerHTML='';
+if(!list.length){bar.style.display='none';return;}
+bar.style.display='';
+track.appendChild(group(list));track.appendChild(group(list));
+var w=track.firstChild.offsetWidth||1000;
+track.style.setProperty('--tkr-d',Math.max(15,Math.round(w/50))+'s');
+}
+bar.addEventListener('pointerdown',function(){bar.classList.add('tkr-p');});
+['pointerup','pointercancel','pointerleave'].forEach(function(e){bar.addEventListener(e,function(){bar.classList.remove('tkr-p');});});
+setInterval(render,2000);
+render();
+})();
+</script>
 </body>
 </html>

@@ -335,7 +335,7 @@ function getSupabase(){ return null; }
 <input id="aOunce" value="3795">
 <label>يورو / دولار</label>
 <input id="aEuro" value="1.10">
-<label>الدينار المصري مقابل 1 دينار</label>
+<label>دينار 1 مقابل الدينار المصري</label>
 <input id="aEgypt" value="4.60">
 <label> الدينار التونسي مقابل 1 دينار</label>
 <input id="aTun" value="3.20">
@@ -1905,7 +1905,7 @@ setTimeout(fixGoldCalc, 3000);
     b.id='copyPricesBtn'; b.textContent='📋 نسخ الأسعار';
     b.style.marginTop='8px'; b.style.width='100%';
     b.onclick=function(){
-      var txt='موازي: '+getNum('aParallel')+' | مركزي: '+getNum('aCentral')+' | أونصة: '+getNum('aOunce')+' | يورو: '+getNum('aEuro')+' | الدينار المصري مقابل 1 دينار: '+getNum('aEgypt')+' | الدينار التونسي مقابل 1 دينار: '+getNum('aTun')+' | فضة شراء: '+getNum('aSilverBuy')+' | فضة بيع: '+getNum('aSilverSell')+' | الجنيه الاسترليني: '+getNum('aPound');
+      var txt='موازي: '+getNum('aParallel')+' | مركزي: '+getNum('aCentral')+' | أونصة الذهب بالدولار: '+getNum('aOunce')+' | يورو: '+getNum('aEuro')+ | دينار 1 مقابل الدينار المصري: '+getNum('aEgypt')+' | الدينار التونسي مقابل 1 دينار: '+getNum('aTun')+' | فضة شراء: '+getNum('aSilverBuy')+' | فضة بيع: '+getNum('aSilverSell')+' | الجنيه الاسترليني: '+getNum('aPound');
       if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){alert('تم النسخ ✅\n'+txt);});
       else { prompt('انسخي الأسعار:',txt); }
     };
@@ -1935,7 +1935,7 @@ setTimeout(fixGoldCalc, 3000);
       // خذ الأرقام بس بالترتيب
       var nums=(txt.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
       var ids=['aParallel','aCentral','aOunce','aEuro','aEgypt','aTun','aSilverBuy','aSilverSell','aPound'];
-      var names=[' موازي','مركزي','أونصة الدهب بالدولار','يورو','الدينر المصري مقابل 1 دينار','الدينار التونسي مقابل 1 دينار','فضة شراء','فضة بيع','الجنيه استرليني'];
+      var names=[' موازي','مركزي','أونصة الدهب بالدولار','يورو ','دينار 1 مقابل الدينار المصري ','الدينار التونسي مقابل 1 دينار','فضة شراء','فضة بيع','الجنيه استرليني'];
       var filled=0;
       for(var i=0;i<ids.length && i<nums.length;i++){
         var el=document.getElementById(ids[i]);
@@ -2271,7 +2271,7 @@ var ITEMS=[
 ['الدولار المركزي','aCentral',' د.ل'],
 [' أونصة الذهب بالدولار','aOunce',' $'],
 ['يورو / دولار','aEuro',''],
-['الدينار المصري مقابل 1 دينار','aEgypt',''],
+[' دينار 1 مقابل الدينار المصري ','aEgypt',''],
 ['الدينار التونسي مقابل 1 دينار','aTun',''],
 ['أونصة الفضة شراء','aSilverBuy',''],
 ['أونصة الفضة بيع','aSilverSell',''],

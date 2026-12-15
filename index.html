@@ -2259,7 +2259,7 @@ if(!bar.textContent.includes(d)){bar.textContent=bar.textContent.split('آخر �
 #tkr-bar .tkr-i{padding:0 14px;direction:rtl}
 #tkr-bar .tkr-n{color:#f6d365;font-weight:700}
 #tkr-bar .tkr-v{color:#fff;margin-inline-start:6px}
-#tkr-bar:hover .tkr-t,#tkr-bar.tkr-p .tkr-t{animation-play-state:paused}
+
 @keyframes tkr-move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 body{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px)) !important}
 </style>
@@ -2308,8 +2308,7 @@ track.appendChild(group(list));track.appendChild(group(list));
 var w=track.firstChild.offsetWidth||1000;
 track.style.setProperty('--tkr-d',Math.max(15,Math.round(w/50))+'s');
 }
-bar.addEventListener('pointerdown',function(){bar.classList.add('tkr-p');});
-['pointerup','pointercancel','pointerleave'].forEach(function(e){bar.addEventListener(e,function(){bar.classList.remove('tkr-p');});});
+
 setInterval(render,2000);
 render();
 })();

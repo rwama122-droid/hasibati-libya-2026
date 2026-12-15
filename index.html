@@ -346,6 +346,49 @@ function getSupabase(){ return null; }
 <label>الجنيه الاسترليني / دولار</label>
 <input id="aPound" value="1.34">
 <button onclick="savePrices()">حفظ وتحديث (محلي + سيرفر B لو مفعّل)</button>
+  <!-- ===== عناصر الشريط اليدوية: إضافة وحفظ وحذف ===== -->
+<h3 style="color:#f6d365">عناصر الشريط اليدوية</h3>
+<label>اسم العنصر</label>
+<input id="tkrName" placeholder="مثال: ذهب عيار 24">
+<label>القيمة</label>
+<input id="tkrVal" placeholder="مثال: 285">
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button onclick="tkrAdd()">إضافة</button>
+<button onclick="tkrSave()">حفظ</button>
+</div>
+<div id="tkrList"></div>
+<div id="tkrMsg" class="note"></div>
+<script id="tkr-manual-script">
+(function(){
+var KEY='tkrManual',items=[];
+var listEl=document.getElementById('tkrList'),msg=document.getElementById('tkrMsg');
+function say(t){if(msg)msg.textContent=t;}
+try{items=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(items))items=[];}catch(e){items=[];}
+function draw(){
+if(!listEl)return;
+listEl.innerHTML='';
+items.forEach(function(p,i){
+var r=document.createElement('div');
+r.style.cssText='display:flex;gap:8px;align-items:center;margin:6px 0';
+var s=document.createElement('span');s.style.flex='1';s.textContent=p[0]+' : '+p[1];
+var b=document.createElement('button');b.textContent='حذف';
+b.onclick=function(){items.splice(i,1);draw();say('تم الحذف من القائمة - اضغطي حفظ للتثبيت');};
+r.appendChild(s);r.appendChild(b);listEl.appendChild(r);
+});
+}
+window.tkrAdd=function(){
+var n=document.getElementById('tkrName'),v=document.getElementById('tkrVal');
+var a=n.value.trim(),c=v.value.trim();
+if(!a||!c){say('اكتبي الاسم والقيمة أول');return;}
+items.push([a,c]);n.value='';v.value='';draw();say('أُضيف للقائمة - اضغطي حفظ للتثبيت');
+};
+window.tkrSave=function(){
+try{localStorage.setItem(KEY,JSON.stringify(items));say('تم الحفظ - الشريط يتحدث خلال ثانيتين (في متصفحك فقط)');}
+catch(e){say('تعذر الحفظ');}
+};
+draw();
+})();
+</script>
 <h3 style="color:#f6d365">تحرير الموقع بالكامل</h3>
 <label>تعديل عنوان الموقع</label>
 <input id="editTitle" placeholder="hasibati-libya">

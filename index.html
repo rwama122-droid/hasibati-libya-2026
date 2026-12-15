@@ -2328,6 +2328,11 @@ var el=document.getElementById(it[1]);
 var v=el?String(el.value).trim():'';
 if(v)out.push([it[0],v+it[2]]);
 });
+// ===== العناصر اليدوية من الإدارة =====
+try{
+var m=JSON.parse(localStorage.getItem('tkrManual')||'[]');
+if(Array.isArray(m))m.forEach(function(p){if(p&&p[0]&&p[1])out.push([String(p[0]),String(p[1])]);});
+}catch(e){}  
 return out;
 }
 function group(list){
@@ -2338,6 +2343,7 @@ var n=document.createElement('span');n.className='tkr-n';n.textContent=p[0];
 var v=document.createElement('span');v.className='tkr-v';v.textContent=p[1];
 i.appendChild(n);i.appendChild(v);g.appendChild(i);
 });
+
 return g;
 }
 function render(){

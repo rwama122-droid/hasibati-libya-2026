@@ -835,7 +835,7 @@ let out={ver:'aes-gcm-1',salt:salt,iv:b64(iv),data:b64(enc)};
 let blob=new Blob([JSON.stringify(out)],{type:'application/json'});
 let a=document.createElement('a');
 a.href=URL.createObjectURL(blob);
-a.download='hasibati-backup-'+new Date().toISOString().slice(0,10)+'.json';
+a.download='hasibati-backup-'+new Date(٥.toISOString().slice(0,10)+'.json';
 a.click();
 
 alert('تم تصدير نسخة مشفرة - احفظيها في مكان آمن، وما حد يقدر يفتحها بدون كلمة مرور النسخة')}catch(e){alert('فشل التصدير: '+e.message)}};

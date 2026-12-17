@@ -1477,20 +1477,6 @@ if(hdr&&hdr.parentNode) hdr.parentNode.insertBefore(box,hdr.nextSibling);
 
 <script>
 (function(){
-function fixTop(){
-try{
-var now=new Date();
-var t=new Intl.DateTimeFormat('ar-LY',{timeZone:'Africa/Tripoli',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(now);
-var d=new Intl.DateTimeFormat('ar-LY',{timeZone:'Africa/Tripoli',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
-var tc=document.getElementById('topClock'); if(tc) tc.textContent='ساعة طرابلس: '+t;
-var td=document.getElementById('topDate'); if(td) td.textContent='التاريخ: '+d;
-}catch(e){}
-}
-fixTop();setInterval(fixTop,1000);
-})();
-</script>
-<script>
-(function(){
 function fixHdr(){
 try{
 var now=new Date();

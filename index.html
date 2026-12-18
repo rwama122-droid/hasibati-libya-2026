@@ -455,8 +455,42 @@ draw();
 </div>
 <footer>تنبيه: الأسعار من السوق - تأكد من محلك - آخر تحديث مع ساعة التحديث - 2026</footer>
 </div>
-
-<script>
+<!-- ===== محرك الأسعار: الأسعار الافتراضية + العرض + تحميل المحفوظ ===== -->
+<script id="price-engine">
+let S={parallel:11.53,central:6.52,ounce:3795,euro:1.10,egypt:4.60,tun:3.20,silverBuy:660,silverSell:620,pound:1.34};
+function setTxt(id,v){var e=document.getElementById(id);if(e)e.textContent=v}
+function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function render(){
+setTxt('vParallel',S.parallel);
+setTxt('vCentral',S.central);
+var d=S.parallel-S.central;
+setTxt('vDiff',d.toFixed(2));
+setTxt('vDiffPct',(d/S.central*100).toFixed(2)+'%');
+setTxt('vEuroPar',fmt(S.parallel*S.euro));
+setTxt('vEuroOff',fmt(S.central*S.euro));
+setTxt('vEuroRate',S.euro);
+setTxt('vEgypt',S.egypt);
+setTxt('vEgyptRev',Math.round(1000/S.egypt));
+setTxt('vEgypt100Dollar',fmt(100*S.parallel*S.egypt));
+setTxt('vTun',S.tun);
+setTxt('vTun100',(100/S.tun).toFixed(2));
+setTxt('vTun100Rev',Math.round(100*S.tun));
+setTxt('vPoundLyd',fmt(S.parallel*S.pound)+' د.ل');
+setTxt('vPoundUsd',S.pound+' $');
+setTxt('vPoundOff',fmt(S.central*S.pound)+' د.ل');
+setTxt('vOunce',S.ounce);
+setTxt('vOunceLyd',fmt(S.ounce*S.parallel)+' د.ل');
+setTxt('vSilverGramBuy',fmt(S.silverBuy/31.1035)+' د.ل');
+setTxt('vSilverGramSell',fmt(S.silverSell/31.1035)+' د.ل');
+}
+(function(){
+try{var sp=JSON.parse(localStorage.getItem('hasibatiPrices')||'null');if(sp){for(var k in S){var n=parseFloat(sp[k]);if(isFinite(n)&&n>0)S[k]=n}}}catch(e){}
+var m={parallel:'aParallel',central:'aCentral',ounce:'aOunce',euro:'aEuro',egypt:'aEgypt',tun:'aTun',silverBuy:'aSilverBuy',silverSell:'aSilverSell',pound:'aPound'};
+for(var k in m){var el=document.getElementById(m[k]);if(el)el.value=S[k]}
+try{var up=localStorage.getItem('hasibatiUpdate');var hu=document.getElementById('hdrUpdate');if(up&&hu)hu.textContent=up.replace('آخر تحديث: ','')}catch(e){}
+render();
+})();
+</script>
 
 <script>
 // إصلاح التاريخ والوقت + أسعار احتياطية - يخدم حتى لو Cloudflare تأخر

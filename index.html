@@ -73,6 +73,44 @@ header[data-locked="approved-header"] > div:nth-child(4){margin-top:8px !importa
 </style>
 </head>
   <body>
+    <!-- ===== تشخيص مؤقت: يرصد أخطاء الصفحة ويفحص محرك الأسعار (يُحذف بعد الاستخدام) ===== -->
+<script id="diag-temp">
+(function(){
+var errs=[];
+window.addEventListener('error',function(e){errs.push((e.message||'خطأ')+' | سطر '+(e.lineno||'?'))});
+function report(){
+var o=['تشخيص v1'];
+o.push('S: '+(typeof S));
+o.push('render: '+(typeof render));
+o.push('savePrices: '+(typeof savePrices));
+try{o.push('render هو المحرك الجديد: '+(String(render).indexOf('vDiffPct')>-1))}catch(e){o.push('render: خطأ')}
+o.push('عدد price-engine: '+document.querySelectorAll('#price-engine').length);
+o.push('vParallel: '+((document.getElementById('vParallel')||{}).textContent));
+o.push('aParallel: '+((document.getElementById('aParallel')||{}).value));
+try{o.push('S.parallel: '+S.parallel)}catch(e){o.push('S.parallel: غير متاح')}
+o.push('المحفوظ: '+localStorage.getItem('hasibatiPrices'));
+o.push('عدد الأخطاء: '+errs.length);
+errs.forEach(function(x,i){o.push((i+1)+') '+x)});
+return o.join('\n');
+}
+function show(){
+var p=document.createElement('div');
+p.id='diagPanel';
+p.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:99999;background:#000;color:#0f0;font:12px/1.5 monospace;direction:ltr;text-align:left;max-height:60vh;overflow:auto;padding:8px;border:1px solid #0f0';
+p.innerHTML='<pre id="diagTxt" style="white-space:pre-wrap;margin:0"></pre><button id="diagRef" style="width:auto;padding:6px 10px;margin:4px;background:#0f0;color:#000">تحديث التقرير</button><button id="diagTest" style="width:auto;padding:6px 10px;margin:4px;background:#0f0;color:#000">اختبار render</button><button id="diagX" style="width:auto;padding:6px 10px;margin:4px;background:#f55;color:#000">إغلاق</button>';
+document.body.appendChild(p);
+var t=document.getElementById('diagTxt');
+t.textContent=report();
+document.getElementById('diagRef').onclick=function(){t.textContent=report()};
+document.getElementById('diagX').onclick=function(){p.remove()};
+document.getElementById('diagTest').onclick=function(){
+try{var old=S.parallel;S.parallel=99.99;render();var v=document.getElementById('vParallel').textContent;S.parallel=old;render();t.textContent=report()+'\nاختبار render: vParallel بعد التغيير = '+v+' (لازم 99.99)'}
+catch(e){t.textContent=report()+'\nاختبار render فشل: '+e.message}
+};
+}
+window.addEventListener('load',function(){setTimeout(show,800)});
+})();
+</script>
 <!-- HASIBATI FIX v4 - drag only in admin - 2026-12-08 -->
 <script>
 /* النسخة النظيفة V4 - الاسعار محلية + نسخ احتياطية وارشيف بالايميل - بدون سيرفر خارجي */

@@ -492,200 +492,6 @@ draw();
 </div>
 </div>
 <footer>تنبيه: الأسعار من السوق - تأكد من محلك - آخر تحديث مع ساعة التحديث - 2026</footer>
-</div>
-<!-- ===== محرك الأسعار: الأسعار الافتراضية + العرض + تحميل المحفوظ ===== -->
-<script id="price-engine">
-let S={parallel:11.53,central:6.52,ounce:3795,euro:1.10,egypt:4.60,tun:3.20,silverBuy:660,silverSell:620,pound:1.34};
-function setTxt(id,v){var e=document.getElementById(id);if(e)e.textContent=v}
-function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
-function render(){
-setTxt('vParallel',S.parallel);
-setTxt('vCentral',S.central);
-var d=S.parallel-S.central;
-setTxt('vDiff',d.toFixed(2));
-setTxt('vDiffPct',(d/S.central*100).toFixed(2)+'%');
-setTxt('vEuroPar',fmt(S.parallel*S.euro));
-setTxt('vEuroOff',fmt(S.central*S.euro));
-setTxt('vEuroRate',S.euro);
-setTxt('vEgypt',S.egypt);
-setTxt('vEgyptRev',Math.round(1000/S.egypt));
-setTxt('vEgypt100Dollar',fmt(100*S.parallel*S.egypt));
-setTxt('vTun',S.tun);
-setTxt('vTun100',(100/S.tun).toFixed(2));
-setTxt('vTun100Rev',Math.round(100*S.tun));
-setTxt('vPoundLyd',fmt(S.parallel*S.pound)+' د.ل');
-setTxt('vPoundUsd',S.pound+' $');
-setTxt('vPoundOff',fmt(S.central*S.pound)+' د.ل');
-setTxt('vOunce',S.ounce);
-setTxt('vOunceLyd',fmt(S.ounce*S.parallel)+' د.ل');
-setTxt('vSilverGramBuy',fmt(S.silverBuy/31.1035)+' د.ل');
-setTxt('vSilverGramSell',fmt(S.silverSell/31.1035)+' د.ل');
-}
-(function(){
-try{var sp=JSON.parse(localStorage.getItem('hasibatiPrices')||'null');if(sp){for(var k in S){var n=parseFloat(sp[k]);if(isFinite(n)&&n>0)S[k]=n}}}catch(e){}
-var m={parallel:'aParallel',central:'aCentral',ounce:'aOunce',euro:'aEuro',egypt:'aEgypt',tun:'aTun',silverBuy:'aSilverBuy',silverSell:'aSilverSell',pound:'aPound'};
-for(var k in m){var el=document.getElementById(m[k]);if(el)el.value=S[k]}
-try{var up=localStorage.getItem('hasibatiUpdate');var hu=document.getElementById('hdrUpdate');if(up&&hu)hu.textContent=up.replace('آخر تحديث: ','')}catch(e){}
-render();
-})();
-</script>
-
-<script>
-// إصلاح التاريخ والوقت + أسعار احتياطية - يخدم حتى لو Cloudflare تأخر
-(function(){
-  
-function v3showAdmin(){
-  try{ var ab=document.getElementById('adminBox'); if(!ab || ab.classList.contains('hide')) return; }catch(e){ return; }
-  var b=document.getElementById('v3bar'); if(b) b.style.display='flex';
-  try{ if(!v3OriginalHTML) v3OriginalHTML=document.getElementById('sections').innerHTML; }catch(e){}
-}
-var v3History=[]; var v3OriginalHTML=''; var v3MoveMode=false;
-function v3Snapshot(){ try{ v3History.push(document.getElementById('sections').innerHTML); if(v3History.length>20) v3History.shift(); }catch(e){} }
-function v3Edit(){
-  v3Snapshot();
-  let mode=prompt('تحرير شنو؟ اكتبي: 1 = عنوان الموقع، 2 = نص في بطاقة، 3 = رقم / سعر، 4 = وصف تحت العنوان','2');
-  if(mode==='1'){ let tt=prompt('العنوان الجديد:', document.getElementById('siteTitle')?.textContent||''); if(tt!==null){ document.getElementById('siteTitle').textContent=tt; alert('تم - ديري حفظ نهائي'); } return; }
-  if(mode==='4'){ let ss=prompt('الوصف الجديد:', document.getElementById('siteSub')?.textContent||''); if(ss!==null){ document.getElementById('siteSub').textContent=ss; alert('تم - ديري حفظ نهائي'); } return; }
-  if(mode==='3'){ let cards=[...document.querySelectorAll('#sections .card')].map(c=>c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'بطاقة').join('\n'); let cname=prompt('اكتبي اسم البطاقة:\n'+cards); if(!cname) return; let card=[...document.querySelectorAll('#sections .card')].find(c=>(c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'')===cname); if(!card){ alert('ما لقيتش البطاقة'); return; } let rows=[...card.querySelectorAll('.row')].map((r,i)=>(i+1)+'. '+r.innerText).join('\n'); let idx=parseInt(prompt('اختاري رقم الحقل:\n'+rows))-1; let row=card.querySelectorAll('.row')[idx]; if(!row){ alert('رقم غلط'); return; } let nv=prompt('القيمة الجديدة:', row.querySelector('b')?.textContent||''); if(nv!==null){ row.querySelector('b').textContent=nv; alert('تم - ديري حفظ نهائي'); } return; }
-  let cards2=[...document.querySelectorAll('#sections .card')].map(c=>c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'بطاقة').join('\n'); let cn=prompt('اكتبي اسم البطاقة لتعديل نصها:\n'+cards2); if(!cn) return; let card2=[...document.querySelectorAll('#sections .card')].find(c=>(c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'')===cn); if(!card2){ alert('ما لقيتش البطاقة'); return; } let txt=prompt('عدلي النص:', card2.innerText); if(txt!==null){ let h=card2.querySelector('h2')?.textContent||cn; card2.innerHTML=''; let hh=document.createElement('h2'); hh.textContent=h; let dv=document.createElement('div'); dv.textContent=txt; card2.appendChild(hh); card2.appendChild(dv); alert('تم - ديري حفظ نهائي'); }
-}
-function v3BackupEmail(){
-  try{
-    var now=new Date();
-    var body='نسخة احتياطية - حسيباتي ليبيا\nالتاريخ: '+now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()+'\nموازي: '+S.parallel+'\nمركزي: '+S.central+'\nاونسة: '+S.ounce+'\nيورو: '+S.euro+'\nمصر: '+S.egypt+'\nتونس: '+S.tun+'\nفضة: '+S.silverBuy+' / '+S.silverSell+'\nجنيه: '+S.pound;
-    window.open('mailto:rwama122@gmail.com,marwashaban2026@gmail.com?subject='+encodeURIComponent('حسيباتي - ليبيا - نسخة احتياطية')+'&body='+encodeURIComponent(body),'_blank');
-      }catch(e){}
-}
-
-function v3Add(){
-  v3Snapshot();
-  let title=prompt('عنوان الصندوق الجديد:','صندوق جديد'); if(!title) return;
-  let n=prompt('كم حقل؟ اختاري: 0 = عنوان بس، أو 1 أو 2 أو 3 أو 4','2'); n=parseInt(n||'0'); if(isNaN(n)||n<0||n>4){ alert('اختاري من 0 لـ 4'); return; }
-  let d=document.createElement('div'); d.className='card'; d.setAttribute('data-section',title);
-  let h=document.createElement('h2'); h.textContent=title; d.appendChild(h);
-  for(let i=0;
-i<n;
-i++){ let label=prompt('اسم الحقل '+(i+1)+':','حقل '+(i+1));
-if(label===null) label='حقل '+(i+1);
-let val=prompt('قيمة الحقل '+(i+1)+':','-');
-if(val===null) val='-';
-let row=document.createElement('div');
-row.className='row';
-let sp=document.createElement('span');
-sp.textContent=label;
-
-let b=document.createElement('b');
-b.textContent=val;
-row.appendChild(sp);
-row.appendChild(b);
-d.appendChild(row);
-};
-
-  document.getElementById('sections').appendChild(d);
-  try{ if(typeof render==='function') render(); }catch(e){}
-  alert('تمت الإضافة - ديري حفظ نهائي');
-}
-function v3Move(){
-  v3MoveMode=!v3MoveMode;
-  if(v3MoveMode){ v3Snapshot(); alert('وضع التحريك شغال ↕️ - اضغطي مطولاً على أي بطاقة أو حقل واسحبيه. اضغطي تحريك مرة ثانية باش توقفي.'); try{ if(typeof proInitDrag==='function') proInitDrag(); }catch(e){} }
-  else alert('تم إيقاف التحريك');
-}
-function v3Delete(){
-  v3Snapshot();
-  let cards=[...document.querySelectorAll('#sections .card')].map(c=>c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'بطاقة').join('\n');
-  let cn=prompt('اكتبي اسم البطاقة اللي تبي تحذفيها:\n'+cards+'\n\nأو اكتبي: كل - لحذف الكل (مع استرجاع)'); if(!cn) return;
-  if(cn.trim()==='كل'){ if(confirm('تحذفي كل البطاقات؟ تقدري ترجعيهم بزر استرجاع الكل')){ document.getElementById('sections').innerHTML=''; alert('تم الحذف - ديري استرجاع الكل لو تبي ترجعيهم'); } return; }
-  let card=[...document.querySelectorAll('#sections .card')].find(c=>(c.getAttribute('data-section')||c.querySelector('h2')?.textContent||'')===cn);
-  if(!card){ alert('ما لقيتش البطاقة'); return; }
-  if(confirm('تحذفي: '+cn+' ؟')){ card.remove(); alert('تم الحذف - ديري تراجع خطوة لو تبي ترجعيها'); }
-}
-function v3Undo(){ if(!v3History.length){ alert('ما فيش خطوة ترجعيها'); return; } document.getElementById('sections').innerHTML=v3History.pop(); try{ if(typeof render==='function') render(); }catch(e){} alert('تم تراجع آخر خطوة'); }
-function v3RestoreAll(){ if(!v3History.length){ alert('ما فيش شي تسترجعيه'); return; } document.getElementById('
-function v3RestoreAll(){ if(!v3History.length){ alert('ما فيش شي تسترجعيه'); return; } document.getElementById('sections').innerHTML=v3History[0]; v3History=[]; try{ if(typeof render==='function') render(); }catch(e){} alert('تم استرجاع الكل'); }
-function v3RestoreOriginal(){ if(!v3OriginalHTML){ alert('ما فيش نسخة أصلية محفوظة في هالجلسة');
-return;
-} if(confirm('ترجعي للنسخة الأصلية؟')){ document.getElementById('sections').innerHTML=v3OriginalHTML;
-try{ if(typeof render==='function') render();
-}catch(e){} alert('تم استرجاع النسخة الأصلية');
-
-} };
-
-function v3Archive(){
-  try{
-    let now=new Date();
-    let dateStr=now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear();
-    let timeStr=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
-    let txt='تقرير حسيباتي - ليبيا (مقفل)\nالتاريخ: '+dateStr+'\nالوقت: '+timeStr+'\n--- الاسعار ---\n';
-    try{ txt+='موازي: '+(typeof S!=='undefined'?S.parallel:'')+'\nمركزي: '+(typeof S!=='undefined'?S.central:'')+'\nاونسة: '+(typeof S!=='undefined'?S.ounce:'')+'\nيورو: '+(typeof S!=='undefined'?S.euro:'')+'\nمصر: '+(typeof S!=='undefined'?S.egypt:'')+'\nتونس: '+(typeof S!=='undefined'?S.tun:'')+'\nفضة شراء: '+(typeof S!=='undefined'?S.silverBuy:'')+'\nفضة بيع: '+(typeof S!=='undefined'?S.silverSell:'')+'\nجنيه: '+(typeof S!=='undefined'?S.pound:'')+'\n';
-
-}catch(e){};
-
-    txt+='---\nهالتقرير مقفل وما يتعدلش - نسخة واحدة لكل تعديل نهائي.';
-    let reports=JSON.parse(localStorage.getItem('hasibatiReports')||'[]');
-    reports.push({t:now.toISOString(), txt:txt, html:document.getElementById('sections').innerHTML});
-    localStorage.setItem('hasibatiReports', JSON.stringify(reports));
-    try{
-      let blob=new Blob([txt], {type:'text/plain;charset=utf-8'});
-      let a=document.createElement('a');
-      a.href=URL.createObjectURL(blob);
-      a.download='archive-'+now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate()+'-'+now.getHours()+'-'+String(now.getMinutes()).padStart(2,'0')+'.txt';
-      document.body.appendChild(a); a.click(); a.remove();
-          }catch(e){}
-    try{
-      let subject=encodeURIComponent('حسيباتي - ليبيا - تقرير ارشيف - '+dateStr+' '+timeStr);
-      let to='rwama122@gmail.com,marwashaban2026@gmail.com';
-      window.open('mailto:'+to+'?subject='+subject+'&body='+encodeURIComponent(txt),'_blank');
-    }catch(e){}
-    alert('تم انشاء تقرير الارشيف\n'+txt+'\n\nتم الحفظ في الموقع + نزل ملف التقرير + انفتح ايميل للايميلين - ديري ارسال');
-  }catch(e){ alert('ما تمش الارشيف: '+e.message); }
-}
-function v3FinalSave(){
-  v3Snapshot();
-  try{ if(typeof saveSections==='function') saveSections(); }catch(e){}
-  try{ if(typeof proSaveLayout==='function'){ /* لا نناديها هنا باش ما يطلبش توكن */ } }catch(e){}
-  try{ localStorage.setItem('hasibatiSections', document.getElementById('sections').innerHTML); }catch(e){}
-  v3Archive();
-  alert('تم الحفظ النهائي ✅ - تم إنشاء تقرير أرشيف واحد لهالتعديل.');
-}
-if(location.hash.includes('admin')) v3showAdmin();
-</script>
-<!-- FIX_CALCS_V5 - الحاسبات الثلاثة تشتغل بالكتابة + عند الفتح -->
-<script>
-(function(){
-  function wire(id, fn){
-    var el=document.getElementById(id);
-    if(!el) return;
-    el.addEventListener('input', fn);
-    el.addEventListener('change', fn);
-  }
-  // Delegated - survives #sections.innerHTML restore (direct wire died on restore)
-  document.addEventListener('input', function(e){
-    try{ if(!e.target||!e.target.id) return;
-      if(e.target.id==='goldW') calcGold();
-      else if(e.target.id==='revAmt') calcRev();
-      else if(e.target.id==='silverW') calcSilver();
-    }catch(err){}
-  });
-  document.addEventListener('change', function(e){
-    try{ if(!e.target||!e.target.id) return;
-      if(e.target.id==='goldW') calcGold();
-      else if(e.target.id==='revAmt') calcRev();
-      else if(e.target.id==='silverW') calcSilver();
-    }catch(err){}
-  });
-  function initCalcs(){
-    try{ if(typeof render==='function') render(); }catch(e){}
-    try{calcGold()}catch(e){}
-    try{calcRev()}catch(e){}
-    try{calcSilver()}catch(e){}
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', initCalcs);
-  else initCalcs();
-  // لو الحاسبة طلعت - أو فاضية، حدثها بعد ثانية
-  setTimeout(initCalcs, 500);
-  setTimeout(initCalcs, 1500);
-})();
-</script>
 
 <!-- V3 BAR - شريط الادارة - مخفي - يبان بعد دخول الادارة فقط -->
 <div id="v3bar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#111;color:#fff;padding:10px;gap:6px;flex-wrap:wrap;justify-content:center;border-top:2px solid #f6d365">
@@ -700,7 +506,6 @@ if(location.hash.includes('admin')) v3showAdmin();
 <!-- LOGO PLACE - استني الشعار منك - توا H مؤقت -->
 
 <!-- CALC-FINAL-FIX - مستقل - يقرا الأسعار ويحسب لوحده - ما يمس الشريط ولا الأسعار ولا الإدارة -->
-
 
 </script>
 <script id="chartLiveFixed2">
@@ -941,7 +746,7 @@ setTimeout(fixGoldCalc, 3000);
     if(a) a.style.display='';
   }
   async function check(){
-    hideAdmin();
+    if(sessionStorage.getItem('h_open')!=='1') hideAdmin();
     var frag=(location.hash||'').replace('#','');
     if(!frag) return;
     try{
@@ -977,13 +782,7 @@ setTimeout(fixGoldCalc, 3000);
       if(localStorage.getItem('adminHash')){
         if(!confirm('في حساب قديم في هذا المتصفح. تبي تمسحيه وتسجلي حساب جديد؟')) return;
       }
-      var salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
-      var codes=[]; var hashed=[];
-      for(var i=0;i<10;i++){var c=code(); codes.push(c); hashed.push(h2(c+'|'+salt));}
-      localStorage.setItem('adminEmail',e);
-      localStorage.setItem('recoveryEmail',r);
-      localStorage.setItem('adminSalt',salt);
-      localStorage.setItem('adminHash',h2(e+'|'+p1+'|hasibati-salt-2026'));
+      
       localStorage.setItem('adminPassVer','fast-h2');
       localStorage.setItem('adminRecoveryHashes',JSON.stringify(hashed));
       localStorage.removeItem('adminRecoveryHash');

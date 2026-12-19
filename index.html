@@ -128,7 +128,52 @@ render();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initPrices);else initPrices();
 </script>
-  <!-- ===== تشخيص مؤقت: يرصد أخطاء الصفحة ويفحص محرك الأسعار (يُحذف بعد الاستخدام) ===== -->
+<!-- ===== الحاسبة العكسية: المبلغ بالدينار -> جرامات (مستقلة، تقرأ الأسعار من الصفحة) ===== -->
+<script id="rev-calc">
+(function(){
+var WORK={18:{local:25,italian:55},21:{local:30,italian:65},24:{local:0,italian:0}};
+var st={k:21,t:'new',o:'local'};
+function num(x){x=String(x==null?'':x).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/[٫،]/g,'.').replace(/[^0-9.\-]/g,'');x=parseFloat(x);return isFinite(x)?x:0}
+function txt(id){var e=document.getElementById(id);return e?num(e.textContent):0}
+function f2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function calc(){
+var card=document.querySelector('[data-section="revCalc"]');if(!card)return;
+var ounce=txt('vOunce'),par=txt('vParallel');
+if(!(ounce>0&&par>0))return;
+var price=ounce/31.1035*par*st.k/24+((st.t==='new')?((WORK[st.k]||{})[st.o]||0):0);
+var amtEl=document.getElementById('revAmt');
+var a=amtEl?num(amtEl.value):0;
+var out=document.getElementById('revOut');
+if(out)out.textContent=(a>0&&price>0)?(a/price).toFixed(3)+' جرام':'-';
+var rows=document.getElementById('revRows');
+if(rows){
+var label='عيار '+st.k+' '+(st.t==='new'?('جديد'+(st.k===24?'':(st.o==='italian'?' إيطالي':' محلي'))):'مستعمل');
+var h='<div class="row"><span>سعر الجرام ('+label+')</span><b>'+f2(price)+' د.ل</b></div>';
+[5,10,20].forEach(function(x){h+='<div class="row"><span>'+x+' جرام</span><b>'+f2(price*x)+' د.ل</b></div>'});
+rows.innerHTML=h;
+}
+}
+document.addEventListener('click',function(e){
+var b=e.target.closest?e.target.closest('button'):null;
+var card=document.querySelector('[data-section="revCalc"]');
+if(!b||!card||!card.contains(b))return;
+if(b.hasAttribute('data-rkarat'))st.k=+b.getAttribute('data-rkarat');
+else if(b.hasAttribute('data-rtype'))st.t=b.getAttribute('data-rtype');
+else if(b.hasAttribute('data-rorigin'))st.o=b.getAttribute('data-rorigin');
+else return;
+Array.prototype.forEach.call(b.parentNode.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
+calc();
+});
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='revAmt')calc()});
+function init(){
+calc();
+['vOunce','vParallel'].forEach(function(id){var el=document.getElementById(id);if(el)new MutationObserver(calc).observe(el,{childList:true,characterData:true,subtree:true})});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.addEventListener('load',calc);
+})();
+</script>
+    <!-- ===== تشخيص مؤقت: يرصد أخطاء الصفحة ويفحص محرك الأسعار (يُحذف بعد الاستخدام) ===== -->
 <script id="diag-temp">
 (function(){
 var errs=[];

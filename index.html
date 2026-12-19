@@ -163,7 +163,7 @@ try{var old=S.parallel;S.parallel=99.99;render();var v=document.getElementById('
 catch(e){t.textContent=report()+'\nاختبار render فشل: '+e.message}
 };
 }
-window.addEventListener('load',function(){setTimeout(show,800)});
+if(location.hash==='#diag')window.addEventListener('load',function(){setTimeout(show,800)});
 })();
 </script>
 <!-- HASIBATI FIX v4 - drag only in admin - 2026-12-08 -->

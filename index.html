@@ -1217,37 +1217,7 @@ setTimeout(fixGoldCalc, 3000);
   setInterval(start,2000);
 })();
 </script>
-<script>
-(function(){
-function revPrice(){
-var amtEl=document.getElementById('revAmt');if(!amtEl)return;
-var box=amtEl;while(box&&!box.querySelector('button[data-rtype]')){box=box.parentElement;}if(!box)box=document;
-function sel(a,d){var b=box.querySelector('button['+a+'].on');return b?b.getAttribute(a):d;}
-var k=parseFloat(sel('data-rkarat','21'));
-var t=sel('data-rtype','new');
-var o=sel('data-rorigin','local');
-var amt=parseFloat(String(amtEl.value).replace(/[^0-9.]/g,''))||0;
-var ounce=3795,par=11.57;
-try{if(typeof S!=='undefined'&&S.ounce){ounce=S.ounce;par=S.parallel;}}catch(e){}
-try{if(typeof prices==='function'){var P=prices();if(P&&P.ounce){ounce=P.ounce;par=P.parallel;}}}catch(e){}
-var base=ounce/31.1035*par*k/24;
-var w={24:0,21:45,18:85};
-var price=(t==='new'&&o==='local')?base+(w[k]||0):base;
-if(!price||!amt)return;
-var g=amt/price;
-var label=(t==='new'?(o==='italian'?'جديد إيطالي':'جديد محلي'):'مستعمل');
-var out=document.getElementById('revOut');
-if(out)out.textContent=' '+g.toFixed(2)+' جرام - '+label+' عيار '+k;
-var rr=document.getElementById('revRows');
-if(rr)rr.innerHTML=[5,10,20].map(function(x){return '<div class="row"><span>'+x+' جرام</span><b>'+(price*x).toFixed(2)+' د.ل</b></div>';}).join('');
-}
-window.calcRev=revPrice;
 
-document.addEventListener('click',function(e){if(e.target.closest('button[data-rtype],button[data-rorigin],button[data-rkarat]')){setTimeout(revPrice,30);}});
-document.addEventListener('input',function(e){if(e.target&&e.target.id==='revAmt'){revPrice();}});
-revPrice();
-})();
-</script>
 <script>
 (function(){
 document.addEventListener('click',function(e){

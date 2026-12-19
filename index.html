@@ -413,57 +413,7 @@ function getSupabase(){ return null; }
 </div>
 </div>
 <div class="card" data-section="admin">
-<h2>دخول الإدارة</h2>
-<div id="loginBox">
-<label>البريد الإلكتروني</label>
-<input id="loginEmail" type="email" placeholder="example@gmail.com">
-<div id="firstSetup">
-<label>بريد الاسترجاع - يُسجل مرة واحدة فقط</label>
-<input id="recoveryEmail" type="email">
-<label>كلمة السر - إدخال</label>
-<input id="pass1" type="password">
-<label>تأكيد كلمة السر - تأكيد الإدخال</label>
-<input id="pass2" type="password">
-<div id="passStrength" class="note">
-</div>
-<button onclick="firstSave()">حفظ وتسجيل</button>
-</div>
-<div id="recoveryCodesBox" class="hide">
-<div class="note" style="color:#f6d365;font-weight:800">⚠️ احفظي هالرموز الـ 10 في ورقة آمنة - لن تظهر مرة أخرى - كل رمز يستعمل مرة واحدة لاسترجاع الحساب</div>
-<div id="recoveryCodesList" style="background:#000;padding:10px;border-radius:8px;font-family:monospace;direction:ltr;text-align:center;line-height:1.9">
-</div>
-<button onclick="document.getElementById('recoveryCodesBox').classList.add('hide')">تم الحفظ في ورقة - إخفاء</button>
-</div>
-<div id="normalLogin" class="hide">
-<label>كلمة المرور</label>
-<input id="loginPass" type="password">
-<button onclick="doLogin()">دخول</button>
-<div style="text-align:center">
-<a href="#" onclick="forgot();return false" style="color:#f6d365">هل نسيت كلمة المرور؟</a> &nbsp;|&nbsp; <a href="#" onclick="showForgotEmail();return false" style="color:#f6d365">نسيت إيميل الدخول؟</a>
-</div>
-</div>
-<div id="forgotEmailBox" class="hide">
-<div class="note">لو نسيتي إيميل الدخول: اكتبي بريد الاسترجاع + واحد من رموز الاسترجاع، نطلع لك إيميل الدخول (مخفي جزئيا) ونخليك تغيري كلمة المرور</div>
-<label>بريد الاسترجاع</label>
-<input id="forgotRecEmail" type="email">
-<label>رمز الاسترجاع (واحد من 10)</label>
-<input id="forgotRecCode" type="text">
-<button onclick="recoverEmail()">استرجاع إيميل الدخول</button>
-</div>
-<div id="recoveryBox" class="hide">
-<div class="note">أدخل واحد من رموز الاسترجاع الـ 10 اللي حفظتيهم في ورقة عند إنشاء الحساب - كل رمز يستعمل مرة واحدة بس، وما ينبعتش إيميل</div>
-<label>رمز الاسترجاع (يستعمل مرة واحدة)</label>
-<input id="verifyCode" type="text">
-<label>كلمة السر الجديدة</label>
-<input id="newPass1" type="password">
-<label>تأكيد كلمة السر الجديدة</label>
-<input id="newPass2" type="password">
-<button onclick="changePass()">تغيير كلمة السر</button>
-</div>
-<div id="loginMsg" class="note">
-</div>
-</div>
-<div id="adminBox" class="hide">
+<div id="adminBox">
 <h3 style="color:#f6d365">الأسعار اليومية - 8 خانات فقط، والباقي يتحدث بروحه</h3>
 <label>الدولار الموازي</label>
 <input id="aParallel" value="11.53">

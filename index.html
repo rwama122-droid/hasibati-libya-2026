@@ -282,7 +282,7 @@ function getSupabase(){ return null; }
 </div>
 </div>
 <div class="card" data-section="egypt">
-<h2>الدينار المصري</h2>
+<h2>الجنيه المصري</h2>
 <div class="row">
 <span>1 د.ل =</span>
 <b>
@@ -312,7 +312,7 @@ function getSupabase(){ return null; }
 <span id="vTun100">31.25</span> د.ت</b>
 </div>
 <div class="row">
-<span>100 دولار مقابل الدينار التونسي =</span>
+<span>100 دينار مقابل الدينار التونسي =</span>
 <b>
 <span id="vTun100Rev">320</span> د.ل</b>
 </div>
@@ -423,7 +423,7 @@ function getSupabase(){ return null; }
 <input id="aOunce" value="3795">
 <label>يورو / دولار</label>
 <input id="aEuro" value="1.10">
-<label>دينار 1 مقابل الدينار المصري</label>
+<label>دينار 1 مقابل الجنيه المصري</label>
 <input id="aEgypt" value="4.60">
 <label>دينار 1 تونسي مقابل الدينار الليبي</label>
 <input id="aTun" value="3.20">
@@ -699,60 +699,13 @@ setTimeout(fixGoldCalc, 3000);
 
 <script>
 (function(){
-  // وقف تعارك الإخفاء مع الإدارة
-  setInterval(function(){
-    if(sessionStorage.getItem('h_open')==='1'){
-      var card=document.querySelector('[data-section="admin"]');
-      if(card) card.style.display='';
-    }
-  },800);
-
-  function getNum(id){var el=document.getElementById(id); return el?parseFloat(el.value):NaN;}
-  window.savePrices=function(){
-    var v={parallel:getNum('aParallel'),central:getNum('aCentral'),ounce:getNum('aOunce'),euro:getNum('aEuro'),egypt:getNum('aEgypt'),tun:getNum('aTun'),silverBuy:getNum('aSilverBuy'),silverSell:getNum('aSilverSell'),pound:getNum('aPound')};
-    for(var k in v){ if(!isFinite(v[k])||v[k]<=0){ alert('خانة '+k+' فيها رقم غلط - راجعيها'); return; } }
-    if(v.parallel<v.central){ alert('الموازي لازم أكبر من المركزي'); return; }
-    if(v.silverBuy<=v.silverSell){ alert('فضة شراء لازم أكبر من فضة بيع'); return; }
-    // حفظ
-    try{
-      if(typeof S!=='undefined'){ for(var k in v) S[k]=v[k]; }
-      localStorage.setItem('hasibatiPrices',JSON.stringify(v));
-      var now=new Date();
-      var txt='آخر تحديث: '+now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()+' '+now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
-      localStorage.setItem('hasibatiUpdate',txt);
-      var u1=document.getElementById('updateInfo'); if(u1) u1.textContent=txt;
-      var u2=document.getElementById('updateInfoTop'); if(u2) u2.textContent=txt;
-    }catch(e){}
-    try{ if(typeof render==='function') render(); }catch(e){}
-    alert('تم الحفظ والتحديث ✅ - موازي '+v.parallel+' - مركزي '+v.central+' - أونصة '+v.ounce);
-  };
-  // زر النسخ - نضيفه جنب زر الحفظ لو مش موجود
-  function addCopyBtn(){
-    var saveBtn=document.querySelector('button[onclick="savePrices()"]');
-    if(!saveBtn || document.getElementById('copyPricesBtn')) return;
-    var b=document.createElement('button');
-    b.id='copyPricesBtn'; b.textContent='📋 نسخ الأسعار';
-    b.style.marginTop='8px'; b.style.width='100%';
-    b.onclick=function(){
-      var txt='موازي: '+getNum('aParallel')+' | مركزي: '+getNum('aCentral')+' | أونصة الذهب بالدولار: '+getNum('aOunce')+' | يورو: '+getNum('aEuro')+ | دينار 1 مقابل الدينار المصري: '+getNum('aEgypt')+' | دينار 1 تونسي مقابل الدينار الليبي: '+getNum('aTun')+' | فضة شراء: '+getNum('aSilverBuy')+' | فضة بيع: '+getNum('aSilverSell')+' | الجنيه الاسترليني: '+getNum('aPound');
-      if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){alert('تم النسخ ✅\n'+txt);});
-      else { prompt('انسخي الأسعار:',txt); }
-    };
-    saveBtn.parentNode.insertBefore(b, saveBtn.nextSibling);
-  }
-  setTimeout(addCopyBtn,500);
-  setInterval(addCopyBtn,1500);
-})();
-</script>
-<script>
-(function(){
   function addPasteBox(){
     var head=document.querySelector('[data-section="admin"] h3');
     if(!head || document.getElementById('pastePricesBox')) return;
     var box=document.createElement('div');
     box.style.cssText='border:2px dashed #f6d365;padding:10px;border-radius:10px;margin:10px 0;';
     box.innerHTML='<h3 style="color:#f6d365;margin:0 0 8px">📋 لصق الأسعار - يعبّي الخانات بروحه</h3>'
-      +'<div class="note">الصقي الأسعار هكي بالترتيب، كل سعر في سطر أو مفصول بمسافة:<br> موازي - مركزي - أونصة الذهب بالدولار - يورو -الدينار المصري مقابل 1 دينار -دينار 1 تونسي مقابل الدينار الليبي - فضة شراء - فضة بيع - الجنيه الاسترليني<br>مثال:<br>11.57<br>6.49<br>3731<br>1.085<br>4.60<br>3.20<br>660<br>620<br>1.34</div>'
+      +'<div class="note">الصقي الأسعار هكي بالترتيب، كل سعر في سطر أو مفصول بمسافة:<br> موازي - مركزي - أونصة الذهب بالدولار - يورو -الجنيه المصري مقابل 1 دينار -دينار 1 تونسي مقابل الدينار الليبي - فضة شراء - فضة بيع - الجنيه الاسترليني<br>مثال:<br>11.57<br>6.49<br>3731<br>1.085<br>4.60<br>3.20<br>660<br>620<br>1.34</div>'
       +'<textarea id="pastePricesBox" rows="5" placeholder="الصقي الأسعار هني..."></textarea>'
       +'<button id="pasteFillBtn" style="width:100%;margin-top:8px">تعبئة الخانات من اللصق</button>'
       +'<button id="pasteFillSaveBtn" style="width:100%;margin-top:8px">تعبئة + حفظ وتحديث</button>'
@@ -764,7 +717,7 @@ setTimeout(fixGoldCalc, 3000);
       // خذ الأرقام بس بالترتيب
       var nums=(txt.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
       var ids=['aParallel','aCentral','aOunce','aEuro','aEgypt','aTun','aSilverBuy','aSilverSell','aPound'];
-      var names=[' موازي','مركزي','أونصة الدهب بالدولار','يورو ','دينار 1 مقابل الدينار المصري ','دينار 1 تونسي مقابل الدينار الليبي','فضة شراء','فضة بيع','الجنيه استرليني'];
+      var names=[' موازي','مركزي','أونصة الدهب بالدولار','يورو ','دينار 1 مقابل الجنيه المصري ','دينار 1 تونسي مقابل الدينار الليبي','فضة شراء','فضة بيع','الجنيه استرليني'];
       var filled=0;
       for(var i=0;i<ids.length && i<nums.length;i++){
         var el=document.getElementById(ids[i]);
@@ -1045,7 +998,7 @@ var ITEMS=[
 ['الدولار المركزي','aCentral',' د.ل'],
 ['أونصة الذهب بالدولار','aOunce',' $'],
 ['يورو / دولار','aEuro',''],
-['دينار 1 مقابل الدينار المصري ','aEgypt',''],
+['دينار 1 مقابل الجنيه المصري ','aEgypt',''],
 ['دينار 1 تونسي مقابل الدينار الليبي','aTun',''],
 ['أونصة الفضة شراء','aSilverBuy',''],
 ['أونصة الفضة بيع','aSilverSell',''],

@@ -73,7 +73,7 @@ header[data-locked="approved-header"] > div:nth-child(4){margin-top:8px !importa
 </style>
 </head>
   <body>
-    <!-- ===== محرك الأسعار: الأسعار الافتراضية + العرض + الحفظ ===== -->
+ <!-- ===== محرك الأسعار: الأسعار الافتراضية + العرض + الحفظ + الأرشيف (افتتاح وإغلاق) ===== -->
 <script id="price-engine">
 let S={parallel:11.53,central:6.52,ounce:3795,euro:1.10,egypt:4.60,tun:3.20,silverBuy:660,silverSell:620,pound:1.34};
 function setTxt(id,v){var e=document.getElementById(id);if(e)e.textContent=v}
@@ -102,7 +102,27 @@ setTxt('vOunceLyd',fmt(S.ounce*S.parallel)+' د.ل');
 setTxt('vSilverGramBuy',fmt(S.silverBuy/31.1035)+' د.ل');
 setTxt('vSilverGramSell',fmt(S.silverSell/31.1035)+' د.ل');
 }
-function priceStamp(){var d=new Date(Date.now()+2*3600000);var p=function(n){return String(n).padStart(2,'0')};return d.getUTCDate()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())}
+function tripoliNow(){var d=new Date(Date.now()+2*3600000);var p=function(n){return String(n).padStart(2,'0')};return{date:d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate()),time:p(d.getUTCHours())+':'+p(d.getUTCMinutes()),dmy:d.getUTCDate()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()}}
+function priceStamp(){var n=tripoliNow();return n.dmy+' '+n.time}
+var ARC_KEY='hasibatiArchive';
+var ARC_SEED=[['2026-12-05',11.42],['2026-12-06',11.45],['2026-12-07',11.49],['2026-12-08',11.51],['2026-12-09',11.49],['2026-12-10',11.56],['2026-12-11',11.57]];
+function arcStored(){var a=null;try{a=JSON.parse(localStorage.getItem(ARC_KEY)||'null')}catch(e){}
+if(!Array.isArray(a))return[];
+return a.filter(function(r){return r&&/^\d{4}-\d{2}-\d{2}$/.test(r.d)&&isFinite(r.c)&&r.c>0&&isFinite(r.o)&&r.o>0}).sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0})}
+function arcLoad(){var a=arcStored();if(a.length)return a;return ARC_SEED.map(function(x){return{d:x[0],o:x[1],c:x[1]}})}
+function arcUpsert(rec){var a=arcLoad().filter(function(r){return r.d!==rec.d});a.push(rec);a.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});if(a.length>800)a=a.slice(-800);try{localStorage.setItem(ARC_KEY,JSON.stringify(a))}catch(e){}window.dispatchEvent(new Event('hasibati-archive'))}
+function stripFrom(r){if(r){setTxt('hdrOpen',r.o.toFixed(2));setTxt('hdrClose',r.c.toFixed(2))}}
+function addCopyBtn(){
+var sb=document.querySelector('button[onclick="savePrices()"]');
+if(!sb||document.getElementById('copyPricesBtn'))return;
+var b=document.createElement('button');
+b.id='copyPricesBtn';b.type='button';b.textContent='📋 نسخ الأسعار';
+b.onclick=function(){
+var g=function(id){var e=document.getElementById(id);return e?e.value:''};
+var txt='موازي: '+g('aParallel')+' | مركزي: '+g('aCentral')+' | أونصة: '+g('aOunce')+' | يورو: '+g('aEuro')+' | مصر: '+g('aEgypt')+' | تونس: '+g('aTun')+' | فضة شراء: '+g('aSilverBuy')+' | فضة بيع: '+g('aSilverSell')+' | جنيه: '+g('aPound');
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){alert('تم النسخ ✅\n'+txt)});
+else prompt('انسخي الأسعار:',txt)};
+sb.parentNode.insertBefore(b,sb.nextSibling)}
 function savePrices(){
 var ids={parallel:'aParallel',central:'aCentral',ounce:'aOunce',euro:'aEuro',egypt:'aEgypt',tun:'aTun',silverBuy:'aSilverBuy',silverSell:'aSilverSell',pound:'aPound'};
 var rg={parallel:[1,50],central:[1,20],ounce:[500,10000],euro:[0.5,2],egypt:[0.1,100],tun:[0.1,20],silverBuy:[10,5000],silverSell:[10,5000],pound:[0.5,3]};
@@ -112,22 +132,38 @@ if(!isFinite(n)||n<rg[k][0]||n>rg[k][1]){alert('خطأ: قيمة '+k+' لازم 
 v[k]=n}
 if(v.parallel<v.central){alert('خطأ: الموازي لازم يكون أكبر من أو يساوي المركزي');return}
 if(v.silverBuy<=v.silverSell){alert('خطأ: الفضة شراء لازم تكون أكبر من الفضة بيع');return}
+var oEl=document.getElementById('aOpen'),cEl=document.getElementById('aClose');
+var o=NaN,c=NaN;
+if(oEl&&oEl.value.trim()!==''){o=pnum(oEl.value);if(!isFinite(o)||o<1||o>50){alert('خطأ: سعر الافتتاح لازم يكون بين 1 و 50');return}}
+if(cEl&&cEl.value.trim()!==''){c=pnum(cEl.value);if(!isFinite(c)||c<1||c>50){alert('خطأ: سعر الإغلاق لازم يكون بين 1 و 50');return}}
 for(var j in v)S[j]=v[j];
+var now=tripoliNow();
+var todayRec=arcStored().filter(function(r){return r.d===now.date})[0];
+if(!isFinite(o))o=todayRec?todayRec.o:v.parallel;
+if(!isFinite(c))c=v.parallel;
 var t=priceStamp();
 try{localStorage.setItem('hasibatiPrices',JSON.stringify(v));localStorage.setItem('hasibatiUpdate',t)}catch(e){}
+arcUpsert({d:now.date,t:now.time,o:o,c:c,p:v.parallel,v:v});
+if(oEl)oEl.value=o;
+if(cEl)cEl.value=c;
+stripFrom({o:o,c:c});
 setTxt('hdrUpdate',t);
 render();
-alert('تم الحفظ والتحديث ✅ - موازي '+v.parallel+' - مركزي '+v.central);
+alert('تم الحفظ والتحديث ✅ - موازي '+v.parallel+' - افتتاح '+o+' - إغلاق '+c);
 }
 function initPrices(){
 try{var sp=JSON.parse(localStorage.getItem('hasibatiPrices')||'null');if(sp){for(var k in S){var n=parseFloat(sp[k]);if(isFinite(n)&&n>0)S[k]=n}}}catch(e){}
 var m={parallel:'aParallel',central:'aCentral',ounce:'aOunce',euro:'aEuro',egypt:'aEgypt',tun:'aTun',silverBuy:'aSilverBuy',silverSell:'aSilverSell',pound:'aPound'};
 for(var k in m){var el=document.getElementById(m[k]);if(el)el.value=S[k]}
+var arr=arcStored(),lastRec=arr[arr.length-1];
+if(lastRec){stripFrom(lastRec);
+if(lastRec.d===tripoliNow().date){var oE=document.getElementById('aOpen'),cE=document.getElementById('aClose');if(oE)oE.value=lastRec.o;if(cE)cE.value=lastRec.c}}
 try{var up=localStorage.getItem('hasibatiUpdate');if(up)setTxt('hdrUpdate',up.replace('آخر تحديث: ',''))}catch(e){}
+addCopyBtn();
 render();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initPrices);else initPrices();
-</script>
+    </script>   
 <!-- ===== الحاسبة العكسية: المبلغ بالدينار -> جرامات (مستقلة، تقرأ الأسعار من الصفحة) ===== -->
 <script id="rev-calc">
 (function(){

@@ -438,54 +438,53 @@ function getSupabase(){ return null; }
 </div>
 </div>
 <footer>تنبيه: الأسعار من السوق - تأكد من محلك - آخر تحديث مع ساعة التحديث - 2026</footer>
-
-<!-- CALC-FINAL-FIX - مستقل - يقرا الأسعار ويحسب لوحده - ما يمس الشريط ولا الأسعار ولا الإدارة -->
-
-</script>
-<script id="chartLiveFixed2">
+<!-- ===== رسم الدولار: من الأرشيف الحقيقي مع أزرار المدى (أسبوع / أسبوعين / شهر / 6 أشهر / سنة) ===== -->
+<script id="dollar-chart">
 (function(){
-var old=document.getElementById('chartLiveBox');
-if(old) old.remove();
-var vals=[11.42,11.45,11.49,11.51,11.49,11.56,11.57];
-var days=['السبت 5/12','الاحد 6/12','الاثنين 7/12'];
-days.push('الثلاثاء 8/12','الاربعاء 9/12');
-days.push('الخميس 10/12','الجمعة 11/12');
-var min=11.42,max=11.57,range=max-min;
-function X(i){return (20+i*(280/6)).toFixed(1);}
-function Y(v){return (90-(v-min)/range*70).toFixed(1);}
-var pts='';
-for(var i=0;i<7;i++){pts+=X(i)+','+Y(vals[i])+' ';}
+var RANGES=[[7,'أسبوع'],[14,'أسبوعين'],[30,'شهر'],[182,'6 أشهر'],[365,'سنة']];
+var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var range=7;
+try{var sr=parseInt(localStorage.getItem('hasibatiRange'),10);if(sr>0)range=sr}catch(e){}
+function ts(d){var p=d.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])}
+function dm(d){var p=d.split('-');return (+p[2])+'/'+(+p[1])}
+function getBox(){
+var b=document.getElementById('chartLiveBox');if(b)return b;
+b=document.createElement('div');b.id='chartLiveBox';
+b.style.cssText='display:block;margin:12px;background:#13224d;border:1px solid #f6d365;border-radius:12px;padding:12px';
+b.onclick=function(e){var t=e.target.closest?e.target.closest('[data-rg]'):null;if(!t)return;range=+t.getAttribute('data-rg');try{localStorage.setItem('hasibatiRange',String(range))}catch(x){}draw()};
+var h=document.querySelector('header');
+if(h&&h.parentNode)h.parentNode.insertBefore(b,h.nextSibling);else document.body.appendChild(b);
+return b}
+function draw(){
+var b=getBox();var all=arcLoad();
+if(!all.length){b.textContent='لا توجد بيانات بعد';return}
+var endT=ts(all[all.length-1].d);
+var rows=all.filter(function(r){return ts(r.d)>=endT-(range-1)*86400000});
+var vals=rows.map(function(r){return r.c});
+var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),min=lo,max=hi;
+if(max-min<0.01){min-=0.05;max+=0.05}
+var t0=ts(rows[0].d),t1=ts(rows[rows.length-1].d);
+var X=function(t){return t1===t0?160:20+(t-t0)/(t1-t0)*280};
+var Y=function(v){return 90-(v-min)/(max-min)*70};
+var pts=rows.map(function(r){return X(ts(r.d)).toFixed(1)+','+Y(r.c).toFixed(1)}).join(' ');
 var dots='';
-for(var i=0;i<7;i++){
-dots+='<circle cx="'+X(i)+'" cy="'+Y(vals[i])+'" r="4" fill="#f6d365" />';
+if(rows.length<=31)rows.forEach(function(r){dots+='<circle cx="'+X(ts(r.d)).toFixed(1)+'" cy="'+Y(r.c).toFixed(1)+'" r="4" fill="#f6d365"/>'});
+var ch=vals[vals.length-1]-vals[0];
+var badge=(ch>0?'▲ +':ch<0?'▼ ':'■ ')+ch.toFixed(2);
+var label=RANGES.filter(function(x){return x[0]===range})[0];label=label?label[1]:'';
+var rb='';
+RANGES.forEach(function(x){var on=x[0]===range;rb+='<button type="button" data-rg="'+x[0]+'" style="width:auto;flex:1;padding:6px 4px;margin:0;font-size:12px;'+(on?'background:#f6d365;color:#0a1426':'background:#0a1426;color:#fff;border:1px solid #f6d365')+'">'+x[1]+'</button>'});
+var last7=all.slice(-7),boxes='';
+last7.forEach(function(r,i){var on=i===last7.length-1;var dn=DAYS[new Date(ts(r.d)).getUTCDay()];
+boxes+='<div style="flex:1;min-width:0;background:'+(on?'#f6d365':'#0a1426')+';color:'+(on?'#0a1426':'#fff')+';border:1px solid #f6d365;border-radius:8px;padding:6px 2px;text-align:center;font-size:11px"><div>'+dn+'</div><div dir="ltr">'+dm(r.d)+'</div><div style="font-weight:900" dir="ltr">'+r.c.toFixed(2)+'</div></div>'});
+b.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fff;font-size:15px">رسم الدولار - '+label+'</b><span style="background:#f6d365;color:#0a1426;border-radius:20px;padding:3px 10px;font-weight:900;font-size:12px" dir="ltr">'+badge+'</span></div>'
++'<div style="display:flex;gap:4px;margin-top:8px">'+rb+'</div>'
++'<div style="color:#b9c0d6;font-size:12px;margin-top:6px">الدولار الموازي (الإغلاق) - من '+dm(rows[0].d)+' إلى '+dm(rows[rows.length-1].d)+' - أدنى '+lo.toFixed(2)+' - أعلى '+hi.toFixed(2)+'</div>'
++'<svg viewBox="0 0 320 110" style="width:100%;margin-top:8px" dir="ltr"><polyline points="'+pts+'" fill="none" stroke="#f6d365" stroke-width="2.5"/>'+dots+'</svg>'
++'<div style="display:flex;gap:4px;margin-top:6px" dir="ltr">'+boxes+'</div>';
 }
-var boxes='';
-for(var i=0;i<7;i++){
-var bg=i===6?'#f6d365':'#0a1426';
-var fg=i===6?'#0a1426':'#fff';
-boxes+='<div style="flex:1;background:'+bg+';color:'+fg;
-boxes+=';border:1px solid #f6d365;border-radius:8px;padding:6px 2px;';
-boxes+='text-align:center;font-size:11px"><div>'+days[i]+'</div>';
-boxes+='<div style="font-weight:900" dir="ltr">'+vals[i].toFixed(2)+'</div></div>';
-}
-var box=document.createElement('div');
-box.id='chartLiveBox';
-box.style.cssText='display:block;margin:12px;background:#13224d;';
-box.style.cssText+='border:1px solid #f6d365;border-radius:12px;padding:12px;';
-var h='';
-h+='<div style="display:flex;justify-content:space-between">';
-h+='<b style="color:#fff;font-size:15px">رسم الدولار اخر 7 ايام</b>';
-h+='<span style="background:#f6d365;color:#0a1426;border-radius:20px;';
-h+='padding:3px 10px;font-weight:900;font-size:12px" dir="ltr">▲ +0.01</span></div>';
-h+='<div style="color:#b9c0d6;font-size:12px;margin-top:2px">';
-h+='الدولار الموازي - اخر 7 ايام</div>';
-h+='<'+'svg viewBox="0 0 320 110" style="width:100%;margin-top:8px" dir="ltr">';
-h+='<polyline points="'+pts+'" fill="none" stroke="#f6d365" stroke-width="2.5" />';
-h+=dots+'</svg>';
-h+='<div style="display:flex;gap:4px;margin-top:6px">'+boxes+'</div>';
-box.innerHTML=h;
-var hdr=document.querySelector('header');
-if(hdr&&hdr.parentNode) hdr.parentNode.insertBefore(box,hdr.nextSibling);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',draw);else draw();
+window.addEventListener('hasibati-archive',draw);
 })();
 </script>
   </body>
